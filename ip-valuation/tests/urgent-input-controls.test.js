@@ -16,6 +16,10 @@ const overrideCss = fs.readFileSync(
   path.join(__dirname, "../assets/css/overrides.css"),
   "utf8",
 );
+const cretopPdfSource = fs.readFileSync(
+  path.join(__dirname, "../assets/js/cretop-pdf-import.js"),
+  "utf8",
+);
 
 function sourceFunction(source, name) {
   const match = source.match(
@@ -26,10 +30,16 @@ function sourceFunction(source, name) {
 }
 
 test("사업화주체 재무자료는 원문과 연결 배열을 함께 초기화한다", () => {
-  assert.match(reportingSource, /children: `재무자료 초기화`/);
+  assert.match(reportingSource, /children: `재무정보 초기화`/);
+  assert.match(reportingSource, /clearCompanyFinancials =/);
   assert.match(reportingSource, /O\(``\), n\(\[\]\)/);
-  assert.match(reportingSource, /className: `reset-data-button`/);
-  assert.match(overrideCss, /\.paste-actions \.reset-data-button/);
+  assert.match(reportingSource, /value\.trim\(\) \|\| \(!D\.trim\(\) && !t\.length \? void 0 : clearCompanyFinancials\(!1\)\)/);
+  assert.match(reportingSource, /className: `reset-data-button company-finance-reset-button`/);
+  assert.match(reportingSource, /children: `사업화주체 재무자료 없음`/);
+  assert.match(reportingSource, /new CustomEvent\(`cretop-financials-reset`\)/);
+  assert.match(cretopPdfSource, /addEventListener\("cretop-financials-reset"/);
+  assert.match(cretopPdfSource, /Object\.assign\(\{\}, state, \{ financials: \[\] \}\)/);
+  assert.match(overrideCss, /\.company-finance-title-actions/);
 });
 
 test("의뢰기관 편집은 평가 기본정보에 두고 비담보 평가는 신규평가로 고정한다", () => {

@@ -912,7 +912,7 @@
 }
 
 /* 2026-09-15 urgent reset and purpose controls */
-.paste-actions .reset-data-button,
+.reset-data-button,
 .head-actions .portfolio-reset-button,
 .batch-actions .delete-patent-action {
   border-color: #d9a6a6;
@@ -920,17 +920,60 @@
   color: #a12b2b;
 }
 
-.paste-actions .reset-data-button:hover:not(:disabled),
+.reset-data-button:hover:not(:disabled),
 .head-actions .portfolio-reset-button:hover:not(:disabled),
 .batch-actions .delete-patent-action:hover:not(:disabled) {
   border-color: #bc6666;
   background: #fdecec;
 }
 
-.paste-actions .reset-data-button:disabled,
+.reset-data-button:disabled,
 .head-actions .portfolio-reset-button:disabled {
   cursor: not-allowed;
   opacity: .45;
+}
+
+.company-finance-title-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.company-finance-reset-button {
+  min-height: 34px;
+  padding: 0 12px;
+  border: 1px solid;
+  border-radius: 9px;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.company-financial-empty-row td,
+.benchmark-revenue-empty {
+  color: #7c8796;
+  text-align: center;
+}
+
+.company-financial-empty-row td {
+  padding: 28px 12px;
+  background: #f8fafc;
+}
+
+.benchmark-revenue-empty {
+  display: grid;
+  place-items: center;
+  min-height: 178px;
+  border: 1px dashed #d8dee8;
+  border-radius: 10px;
+  background: #f8fafc;
+  font-size: 12px;
+}
+
+.no-financial-data-badge {
+  color: #7c8796 !important;
+  background: #f1f4f7 !important;
 }
 
 .top-actions .read-only-institution {

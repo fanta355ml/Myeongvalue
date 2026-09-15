@@ -801,6 +801,15 @@
     fileInput.hidden = true;
     fileInput.addEventListener("change", function () { handleFile(fileInput.files && fileInput.files[0]); });
     document.body.appendChild(fileInput);
+    document.addEventListener("cretop-financials-reset", function () {
+      var state = window.CRETOP_PDF_IMPORT_STATE || null;
+      if (state) {
+        var clearedState = Object.assign({}, state, { financials: [] });
+        window.CRETOP_PDF_IMPORT_STATE = clearedState;
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(clearedState));
+      }
+      updateAvailabilityControls({ financials: [] });
+    });
     ensureUploadButton();
     new MutationObserver(ensureUploadButton).observe(document.getElementById("root") || document.body, { childList: true, subtree: true });
   }

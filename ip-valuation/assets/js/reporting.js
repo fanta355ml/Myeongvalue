@@ -440,6 +440,9 @@ function F_({industry: e, companyFinancials: t, onCompanyFinancialsChange: n, sa
         } catch (e) {
             h(e instanceof Error ? e.message : `경쟁기업 PDF를 읽지 못했습니다.`);
         }
+    }, clearCompanyFinancials = (showConfirm = !0) => {
+        if (showConfirm && !window.confirm(`사업화주체 재무정보를 모두 초기화할까요? 기존 표와 가치산정 연결값이 함께 비워집니다.`)) return;
+        O(``), n([]), document.dispatchEvent(new CustomEvent(`cretop-financials-reset`)), h(`사업화주체 재무정보를 초기화했습니다. 표·차트·비율 선택·가치산정에는 재무자료 없음으로 반영됩니다.`);
     };
     return (0, W.jsxs)(`section`, {
         className: `benchmark-workspace`,
@@ -607,9 +610,18 @@ function F_({industry: e, companyFinancials: t, onCompanyFinancialsChange: n, sa
                         }), (0, W.jsx)(`h2`, {
                             children: `재무자료 긁어 붙이기`
                         }) ]
-                    }), (0, W.jsx)(`span`, {
-                        className: `source-chip`,
-                        children: `붙여넣는 즉시 자동연결 · 백만원`
+                    }), (0, W.jsxs)(`div`, {
+                        className: `company-finance-title-actions`,
+                        children: [ (0, W.jsx)(`span`, {
+                            className: `source-chip`,
+                            children: `붙여넣는 즉시 자동연결 · 백만원`
+                        }), (0, W.jsx)(`button`, {
+                            type: `button`,
+                            className: `reset-data-button company-finance-reset-button`,
+                            disabled: !D.trim() && !t.length,
+                            onClick: () => clearCompanyFinancials(!0),
+                            children: `재무정보 초기화`
+                        }) ]
                     }) ]
                 }), (0, W.jsx)(`p`, {
                     className: `card-help`,
@@ -618,7 +630,10 @@ function F_({industry: e, companyFinancials: t, onCompanyFinancialsChange: n, sa
                     rows: 4,
                     "aria-label": `크레탑 사업화주체 재무자료 붙여넣기`,
                     value: D,
-                    onChange: e => O(e.target.value),
+                    onChange: e => {
+                        let value = e.target.value;
+                        O(value), value.trim() || (!D.trim() && !t.length ? void 0 : clearCompanyFinancials(!1));
+                    },
                     onPaste: e => {
                         let t = e.clipboardData.getData(`text`), n = e.clipboardData.getData(`text/html`);
                         t.trim() && (e.preventDefault(), Se(t, n));
@@ -628,15 +643,6 @@ function F_({industry: e, companyFinancials: t, onCompanyFinancialsChange: n, sa
                     className: `paste-actions`,
                     children: [ (0, W.jsx)(`span`, {
                         children: D.trim() ? `붙여넣기 내용 인식 완료` : `입력창을 클릭한 뒤 Ctrl+V로 붙여넣으세요`
-                    }), (0, W.jsx)(`button`, {
-                        type: `button`,
-                        className: `reset-data-button`,
-                        disabled: !D.trim() && !t.length,
-                        onClick: () => {
-                            if (!window.confirm(`사업화주체 재무자료를 모두 초기화할까요? 기존 표와 가치산정 연결값이 함께 비워집니다.`)) return;
-                            O(``), n([]), h(`사업화주체 재무자료를 초기화했습니다. 재무자료가 없는 신설법인은 업종평균 등 사용 가능한 기준자료만 적용합니다.`);
-                        },
-                        children: `재무자료 초기화`
                     }), (0, W.jsxs)(`button`, {
                         type: `button`,
                         disabled: !D.trim(),
@@ -1191,7 +1197,13 @@ function I_({rows: e}) {
                     }) ]
                 })
             }), (0, W.jsxs)(`tbody`, {
-                children: [ e.map(e => (0, W.jsxs)(`tr`, {
+                children: [ !e.length && (0, W.jsx)(`tr`, {
+                    className: `company-financial-empty-row`,
+                    children: (0, W.jsx)(`td`, {
+                        colSpan: 9,
+                        children: `사업화주체 재무자료 없음`
+                    })
+                }), e.map(e => (0, W.jsxs)(`tr`, {
                     children: [ (0, W.jsx)(`td`, {
                         children: e.closingDate
                     }), (0, W.jsx)(`td`, {
@@ -1250,10 +1262,13 @@ function L_({title: e, rows: t, tone: n = `company`}) {
                 }), (0, W.jsx)(`strong`, {
                     children: e
                 }) ]
-            }), (0, W.jsxs)(`b`, {
+            }), r.length ? (0, W.jsxs)(`b`, {
                 children: [ `CAGR `, o.toFixed(2), `%` ]
+            }) : (0, W.jsx)(`b`, {
+                className: `no-financial-data-badge`,
+                children: `자료 없음`
             }) ]
-        }), (0, W.jsxs)(`div`, {
+        }), r.length ? (0, W.jsxs)(`div`, {
             className: `recent-revenue-chart benchmark-revenue-chart`,
             style: {
                 gridTemplateColumns: `repeat(${Math.max(r.length, 1)}, minmax(34px, 1fr))`
@@ -1293,6 +1308,9 @@ function L_({title: e, rows: t, tone: n = `company`}) {
                     children: e.year
                 }) ]
             }, e.year)) ]
+        }) : (0, W.jsx)(`div`, {
+            className: `benchmark-revenue-empty`,
+            children: `표시할 사업화주체 재무자료가 없습니다.`
         }) ]
     });
 }
