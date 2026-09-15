@@ -628,6 +628,15 @@ function F_({industry: e, companyFinancials: t, onCompanyFinancialsChange: n, sa
                     className: `paste-actions`,
                     children: [ (0, W.jsx)(`span`, {
                         children: D.trim() ? `붙여넣기 내용 인식 완료` : `입력창을 클릭한 뒤 Ctrl+V로 붙여넣으세요`
+                    }), (0, W.jsx)(`button`, {
+                        type: `button`,
+                        className: `reset-data-button`,
+                        disabled: !D.trim() && !t.length,
+                        onClick: () => {
+                            if (!window.confirm(`사업화주체 재무자료를 모두 초기화할까요? 기존 표와 가치산정 연결값이 함께 비워집니다.`)) return;
+                            O(``), n([]), h(`사업화주체 재무자료를 초기화했습니다. 재무자료가 없는 신설법인은 업종평균 등 사용 가능한 기준자료만 적용합니다.`);
+                        },
+                        children: `재무자료 초기화`
                     }), (0, W.jsxs)(`button`, {
                         type: `button`,
                         disabled: !D.trim(),
@@ -1682,7 +1691,7 @@ var X_ = {
     applicant: [ `출원인` ],
     owner: [ `최종권리자`, `권리자` ],
     citationCount: [ `피인용횟수`, `피인용 횟수` ],
-    registrationNo: [ `등록번호` ],
+    registrationNo: [ `등록번호`, `등록번호(출원번호)`, `등록번호（출원번호）` ],
     registrationDate: [ `등록일자`, `등록일` ],
     publicationNo: [ `공개번호` ],
     publicationDate: [ `공개일자`, `공개일` ],
@@ -1949,8 +1958,8 @@ function xv(e) {
 
 function Sv(e, t) {
     let n = e.slice(0, 10).findIndex(e => {
-        let t = e.map(Z_);
-        return t.includes(`상태`) && t.includes(`발명의명칭`) && t.includes(`출원번호`);
+        let t = xv(e);
+        return t.status >= 0 && t.title >= 0 && t.applicationNo >= 0;
     });
     if (n < 0) throw Error(`키프리스 기본 열(상태·발명의 명칭·출원번호)을 찾지 못했습니다.`);
     let r = xv(e[n]), i = e.slice(n + 1).filter(e => Q_(e[r.title]) || Q_(e[r.applicationNo])).map(e => Object.fromEntries(e.map((e, t) => [ String(t), e ]))), a = bv(i, r);
@@ -2018,7 +2027,10 @@ async function wv(e, t) {
         return t.includes(`판정`) && t.includes(`발명의명칭`) && t.includes(`관련사업화제품`);
     }));
     if (i) return Tv(i);
-    let a = r.find(e => e.some(e => e.map(Z_).includes(`발명의명칭`)));
+    let a = r.find(e => e.some(e => {
+        let t = xv(e);
+        return t.title >= 0 && t.applicationNo >= 0;
+    }));
     if (!a) throw Error(`키프리스 특허 목록 시트를 찾지 못했습니다.`);
     return Sv(a, t);
 }

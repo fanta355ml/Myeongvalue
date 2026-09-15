@@ -911,6 +911,45 @@
   }
 }
 
+/* 2026-09-15 urgent reset and purpose controls */
+.paste-actions .reset-data-button,
+.head-actions .portfolio-reset-button,
+.batch-actions .delete-patent-action {
+  border-color: #d9a6a6;
+  background: #fff7f7;
+  color: #a12b2b;
+}
+
+.paste-actions .reset-data-button:hover:not(:disabled),
+.head-actions .portfolio-reset-button:hover:not(:disabled),
+.batch-actions .delete-patent-action:hover:not(:disabled) {
+  border-color: #bc6666;
+  background: #fdecec;
+}
+
+.paste-actions .reset-data-button:disabled,
+.head-actions .portfolio-reset-button:disabled {
+  cursor: not-allowed;
+  opacity: .45;
+}
+
+.top-actions .read-only-institution {
+  cursor: default;
+}
+
+.top-actions .read-only-institution strong {
+  color: #243951;
+  font-size: 12px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.evaluation-type-card select:disabled {
+  cursor: not-allowed;
+  background: #f1f4f7;
+  color: #8994a3;
+}
+
 /* 2026-09-05 valuation overview and tab visibility */
 .valuation-summary-grid {
   grid-template-columns: minmax(0, 2.35fr) minmax(280px, .65fr);
