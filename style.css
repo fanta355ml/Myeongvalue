@@ -66,3 +66,13 @@ body{color:var(--ink);background:var(--paper)}
 .system-entry-actions .button:not(.button-primary){border-color:rgba(255,255,255,.2);color:#f8f3e7}
 .system-entry-note{margin:22px 0 0;color:rgba(248,243,231,.54);font-size:13px}
 @media(max-width:640px){.system-entry-main{padding:34px 18px 56px}.system-entry-card{padding:30px 22px;border-radius:26px}.system-entry-features{grid-template-columns:1fr}.system-entry-actions{flex-direction:column}.system-entry-actions .button{width:100%}}
+
+/* Network section: partner logo cards (8 cards, 4x2) */
+.network-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+.network-card{min-height:136px;padding:16px 20px 20px}
+.network-card span{margin-bottom:0;font-size:13px}
+.network-logo{flex:1;display:flex;align-items:center;justify-content:center;min-height:72px;padding-top:6px}
+.network-logo img{display:block;width:auto;height:auto;max-width:88%;max-height:52px;object-fit:contain}
+.network-logo strong{text-align:center;font-size:17px}
+@media(max-width:920px){.network-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.network-grid{grid-template-columns:1fr}.network-card{min-height:112px}.network-logo img{max-width:72%;max-height:46px}}
