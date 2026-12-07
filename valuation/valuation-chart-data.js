@@ -49,6 +49,78 @@
     return Math.abs(raw) <= 1 ? raw * 100 : raw;
   };
 
+  function salesEstimateNotes(sheet, currentLayout, series, periods) {
+    if (!series.length) return [];
+    const notes = [];
+    const amount = value => (value / 100).toLocaleString('ko-KR', {
+      minimumFractionDigits: 2, maximumFractionDigits: 2,
+    }) + '억 원';
+    const pct = value => (value * 100).toFixed(2) + '%';
+    const value = cell => numericCell(sheet, cell);
+    const matches = (a, b) => Math.abs(a - b) <= 1e-8 * Math.max(1, Math.abs(b));
+    if (currentLayout) {
+      const base = value('F33');
+      const forecast = value('D14');
+      const year = value('D11');
+      const growth = value('D17');
+      if (base !== null && forecast !== null && Number.isInteger(year)) {
+        const basis = sheet.D14?.f && growth !== null && matches(forecast, base * (1 + growth))
+          ? `최근 결산 매출액 ${amount(base)}에 첫 회계연도 성장률 ${pct(growth)}를 적용함.`
+          : `최근 결산 매출액은 ${amount(base)}임.`;
+        notes.push(`${basis} ${year}년 기업매출액 추정치는 ${amount(forecast)}임.`);
+      }
+
+      const rate = value('C55');
+      const inputs = [53, 54].map(row => ({
+        label: textCell(sheet, 'B' + row), rate: value('C' + row), weight: value('D' + row),
+      }));
+      if (rate !== null && inputs.every(x => x.weight !== null) &&
+          matches(inputs[0].weight + inputs[1].weight, 1)) {
+        const active = inputs.filter(x => x.weight > 0);
+        if (active.length && active.every(x => x.label && x.label !== '직접 연결' && x.rate !== null) &&
+            matches(active.reduce((sum, x) => sum + x.rate * x.weight, 0), rate)) {
+          const terms = active.map(x => {
+            const label = x.label.replace('동사 CAGR', '기업 매출 CAGR');
+            return `${label} ${pct(x.rate)}(가중치 ${pct(x.weight)})`;
+          }).join(', ');
+          const period = textCell(sheet, 'E51');
+          const selected = /^\d+개년$/.test(period) ? `선택기간 ${period}, ` : '';
+          notes.push(`성장률 산정 기준은 ${selected}${terms}이며, 가중성장률은 ${pct(rate)}임.`);
+        }
+      }
+
+      const business = value('B15'), patent = value('B19');
+      const product = value('D15'), ip = value('D16');
+      if (sheet.D15?.f && sheet.D16?.f && [forecast, business, patent, product, ip].every(Number.isFinite) &&
+          matches(product, forecast * business) && matches(ip, product * patent)) {
+        notes.push(`기업매출액에 사업매출비중 ${pct(business)}를 적용하고, 이 중 특허매출비중 ${pct(patent)}를 반영함. 첫 회계연도 특허매출액은 일할계산 전 ${amount(ip)}임.`);
+      } else if (ip !== null) {
+        notes.push(`산출표에 기재된 첫 회계연도 특허매출액은 일할계산 전 ${amount(ip)}임.`);
+      }
+    }
+    const first = series.find(point => point.n === 1);
+    const last = series.find(point => point.n === periods);
+    // Use Excel's fiscal-year split only when its components reconcile to the
+    // actual first-period amount (a shortened life or manual override can differ).
+    if (currentLayout && first) {
+      const parts = [[value('D11'), value('I3'), value('K3')], [value('E11'), value('I4'), value('K4')]];
+      if (parts.every(([year, days, sales]) => Number.isInteger(year) && Number.isInteger(days) &&
+          days >= 0 && Number.isFinite(sales)) && matches(parts[0][2] + parts[1][2], first.salesMillion)) {
+        const detail = parts.filter(([, days]) => days > 0)
+          .map(([year, days, sales]) => `${year}년 ${days}일분 ${amount(sales)}`).join(', ');
+        if (detail) {
+          const end = last && last !== first ? ` 최종 ${last.n}차년도는 ${amount(last.salesMillion)}임.` : '';
+          notes.push(`1차년도 특허매출액은 ${detail}을 반영한 ${amount(first.salesMillion)}임.${end}`);
+          return notes;
+        }
+      }
+    }
+    const amounts = [first, ...(last && last !== first ? [last] : [])].filter(Boolean)
+      .map(point => `${point.n}차년도 ${amount(point.salesMillion)}`);
+    if (amounts.length) notes.push(`차년도별로 일할계산한 특허매출액은 ${amounts.join(', ')}임.`);
+    return notes;
+  }
+
   function readForecast(workbook) {
     const projectedSales = [];
     const annualValue = [];
@@ -104,6 +176,7 @@
       projectedSales,
       annualValue,
       annualMeta: {
+        salesNotes: salesEstimateNotes(sheet, presentValueRow === 25, projectedSales, periods),
         validity,
         validityApplied: validity !== null,
         totalMillion,
