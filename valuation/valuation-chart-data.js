@@ -189,12 +189,57 @@
     };
   }
 
+  function lifecycleNotes(workbook) {
+    const sheet = workbook.Sheets['가평가시트'];
+    const stageRow = [10, 9].find(row => /수명주기/.test(textCell(sheet, 'C' + row)));
+    if (!stageRow || !/성장률/.test(textCell(sheet, 'C' + (stageRow + 7)))) return [];
+    const fiscalPeriods = numericCell(workbook.Sheets['데이터처리'], 'N14');
+    const columns = 'DEFGHIJKLMNOPQR';
+    const horizon = stageRow === 10 && Number.isInteger(fiscalPeriods)
+      ? Math.max(0, Math.min(fiscalPeriods, columns.length)) : columns.length;
+    const stages = new Map();
+    for (const col of columns.slice(0, horizon)) {
+      const stage = textCell(sheet, col + stageRow);
+      const year = numericCell(sheet, col + (stageRow + 1));
+      if (!/(?:도입|성장|성숙|쇠퇴)기/.test(stage) || !Number.isInteger(year)) continue;
+      if (!stages.has(stage)) stages.set(stage, []);
+      stages.get(stage).push({ year, rate: numericCell(sheet, col + (stageRow + 7)) });
+    }
+    return Array.from(stages, ([stage, years]) => {
+      const spans = [];
+      for (const { year, rate } of years) {
+        const pct = rate === null ? null : (rate * 100).toFixed(2);
+        const prev = spans[spans.length - 1];
+        if (prev && prev.end + 1 === year && prev.pct === pct) prev.end = year;
+        else spans.push({ start: year, end: year, pct });
+      }
+      const periods = spans.map(({ start, end, pct }) => {
+        const range = start === end ? `${start}년` : `${start}~${end}년`;
+        return `${range} ${pct === null ? '성장률 미기재' : pct + '%'}`;
+      }).join(', ');
+      const rates = years.map(item => item.rate);
+      let opinion = '';
+      if (rates.every(Number.isFinite)) {
+        const falling = rates.every((v, i) => i === 0 || v <= rates[i - 1]) && rates[rates.length - 1] < rates[0];
+        if (rates.every(v => v === 0)) opinion = '전년 매출 수준을 유지하는 것으로 추정함.';
+        else if (falling && rates[rates.length - 1] === 0) opinion = '매출 증가세가 둔화되어 마지막 해에는 전년 수준을 유지하는 것으로 추정함.';
+        else if (rates.every(v => v < 0)) opinion = falling ? '매출 감소폭이 확대되는 것으로 추정함.' : '전년 대비 매출 감소를 가정함.';
+        else if (rates.every(v => v > 0)) opinion = falling ? '매출은 증가하되 증가율은 낮아지는 것으로 추정함.' : '전년 대비 매출 증가를 가정함.';
+      }
+      return `${stage} — 회계연도별 성장률 ${periods}.${opinion ? ' ' + opinion : ''}`;
+    });
+  }
+
   // Build the initial editable opinion from the same workbook as the report.
   // Subsequent preview and print operations use the evaluator's edited text.
   window.buildQuickValuationReview = function (workbook, opinion) {
     const original = String(opinion ?? '').trim();
     if (!original || /^(?:가치산정 불가|산정 보류|미산정)/.test(original)) return original;
-    const notes = readForecast(workbook).annualMeta?.salesNotes || [];
+    const notes = [...(readForecast(workbook).annualMeta?.salesNotes || [])];
+    if (notes.length) {
+      const proration = notes.findIndex(note => /^(?:1차년도|차년도별로 일할계산)/.test(note));
+      notes.splice(proration < 0 ? notes.length : proration, 0, ...lifecycleNotes(workbook));
+    }
     const additions = notes.filter(note => !original.includes(note)).map(note => '- ' + note);
     if (!additions.length) return original;
 

@@ -311,7 +311,11 @@ function buildReviewLines(text) {
     .split(/\r?\n/)
     .map(line => clean(line))
     .filter(Boolean)
-    .map(line => `<div class="review-line">${highlightReviewLine(line)}</div>`)
+    .map(line => {
+      const bullet = line.match(/^-\s+(.+)$/);
+      if (!bullet) return `<div class="review-line">${highlightReviewLine(line)}</div>`;
+      return `<div class="review-line review-bullet"><span aria-hidden="true">-</span><span>${highlightReviewLine(bullet[1])}</span></div>`;
+    })
     .join('');
 }
 
