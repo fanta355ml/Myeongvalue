@@ -1,8 +1,7 @@
 /* Quick Valuation chart data reader
    가평가시트
-   - D17:R17: 현금흐름 추정기간의 차년도별 매출액
-   - D24:R24: 세후 로열티수입 할인 후 현재가치
-   - D26: 지식재산유효성
+   - 최신 양식: 차년도 12행, 일할 매출 18행, 현재가치 25행, IP유효성 D27, 기술가치 D28.
+   - 이전 양식: 차년도 11행, 일할 매출 17행, 현재가치 24행, IP유효성 D26, 기술가치 D27.
    업종평균
    - 영업이익률 기준 비교 결과표
      · L23/L24: 최근 1개년 사업화주체/동업종 영업이익률
@@ -19,11 +18,10 @@
 
   const numericCell = (sheet, address) => {
     const target = sheet?.[address];
-    if (!target) return null;
+    if (!target || target.t === 'e') return null;
     const raw = target.v ?? target.w;
-    const number = typeof raw === 'number'
-      ? raw
-      : Number(String(raw ?? '').replace(/,/g, '').replace(/[^0-9.+-]/g, ''));
+    if (typeof raw !== 'number' && (typeof raw !== 'string' || !raw.trim())) return null;
+    const number = typeof raw === 'number' ? raw : Number(raw.trim().replace(/,/g, ''));
     return Number.isFinite(number) ? number : null;
   };
 
@@ -51,57 +49,69 @@
     return Math.abs(raw) <= 1 ? raw * 100 : raw;
   };
 
-  function extractProjectedSales(sheet) {
-    const series = [];
-    for (let colIndex = 0; colIndex < 15; colIndex += 1) {
-      const colCode = String.fromCharCode('D'.charCodeAt(0) + colIndex);
-      const n = numericCell(sheet, `${colCode}11`) || (colIndex + 1);
-      const salesMillion = numericCell(sheet, `${colCode}17`);
-      if (!Number.isFinite(salesMillion) || salesMillion <= 0) continue;
-      series.push({
-        period: `${Math.round(n)}차년도`,
-        n: Math.round(n),
-        salesMillion,
-        salesEok: salesMillion / 100,
-      });
-    }
-    return series;
-  }
+  function readForecast(workbook) {
+    const projectedSales = [];
+    const annualValue = [];
+    const sheet = workbook?.Sheets?.['가평가시트'];
+    const empty = { projectedSales, annualValue, annualMeta: null };
+    if (!sheet) return empty;
 
-  function extractAnnualValueSeries(sheet) {
-    const validity = numericCell(sheet, 'D26');
-    const validityUsable = Number.isFinite(validity) && validity > 0;
-    const series = [];
+    // Both templates use the same relative row order. Locate the present-value
+    // label before reading numbers so a growth rate cannot be mistaken for sales.
+    const labeledRow = [25, 24].find(row =>
+      textCell(sheet, `C${row}`).replace(/\s/g, '') === '현재가치'
+    );
+    const presentValueRow = labeledRow ?? (numericCell(sheet, 'D11') === 1 ? 24 : null);
+    if (!presentValueRow) return empty;
+    const salesRow = presentValueRow - 7;
+    const periodRow = presentValueRow - 13;
+    const finalValueCell = `D${presentValueRow + 3}`;
+    if (/산정\s*(불가|보류)|미산정/.test(textCell(sheet, finalValueCell))) return empty;
 
-    for (let colIndex = 0; colIndex < 15; colIndex += 1) {
-      const colCode = String.fromCharCode('D'.charCodeAt(0) + colIndex);
-      const n = numericCell(sheet, `${colCode}11`) || (colIndex + 1);
-      const presentValue = numericCell(sheet, `${colCode}24`);
-      if (!Number.isFinite(presentValue) || presentValue <= 0) continue;
-
-      const valueMillion = validityUsable ? presentValue * validity : presentValue;
-      series.push({
-        period: `${Math.round(n)}차년도`,
-        n: Math.round(n),
-        valueMillion,
-        valueEok: valueMillion / 100,
-      });
+    const validity = numericCell(sheet, `D${presentValueRow + 2}`);
+    const finalValue = numericCell(sheet, finalValueCell);
+    const columns = 'DEFGHIJKLMNOPQR';
+    const count = presentValueRow === 25 ? numericCell(workbook.Sheets['데이터처리'], 'N15') : null;
+    let periods = columns.length;
+    if (Number.isInteger(count) && count >= 0) {
+      periods = Math.min(count, periods);
+    } else {
+      // Older files may only indicate the horizon through nonzero forecast cells.
+      while (periods > 0) {
+        const col = columns[periods - 1];
+        if (numericCell(sheet, col + salesRow) || numericCell(sheet, col + presentValueRow)) break;
+        periods--;
+      }
     }
 
-    const totalMillion = series.reduce((sum, item) => sum + item.valueMillion, 0);
-    const finalTechnologyValue = numericCell(sheet, 'D27');
+    for (let i = 0; i < periods; i++) {
+      const col = columns[i];
+      const n = numericCell(sheet, col + periodRow) ?? i + 1;
+      const period = `${n}차년도`;
+      const salesMillion = numericCell(sheet, col + salesRow);
+      if (salesMillion !== null) {
+        projectedSales.push({ period, n, salesMillion, salesEok: salesMillion / 100 });
+      }
+      const presentValue = numericCell(sheet, col + presentValueRow);
+      if (presentValue !== null) {
+        const valueMillion = validity === null ? presentValue : presentValue * validity;
+        annualValue.push({ period, n, valueMillion, valueEok: valueMillion / 100 });
+      }
+    }
 
+    const totalMillion = annualValue.reduce((sum, item) => sum + item.valueMillion, 0);
     return {
-      series,
-      meta: {
-        validity: validityUsable ? validity : null,
-        validityApplied: validityUsable,
+      projectedSales,
+      annualValue,
+      annualMeta: {
+        validity,
+        validityApplied: validity !== null,
         totalMillion,
         totalEok: totalMillion / 100,
-        finalTechnologyValueMillion: finalTechnologyValue,
-        finalTechnologyValueEok: Number.isFinite(finalTechnologyValue) ? finalTechnologyValue / 100 : null,
-        basisLabel: validityUsable ? '세후 로열티 현재가치 × IP유효성' : '세후 로열티 현재가치',
-        sourceLabel: textCell(sheet, 'C24') || '현재가치',
+        finalTechnologyValueMillion: finalValue,
+        finalTechnologyValueEok: finalValue === null ? null : finalValue / 100,
+        basisLabel: validity === null ? '세후 로열티 현재가치' : '세후 로열티 현재가치 × IP유효성',
+        sourceLabel: textCell(sheet, `C${presentValueRow}`),
       },
     };
   }
@@ -157,14 +167,10 @@
   }
 
   function extractChartData(workbook) {
-    const sheet = workbook?.Sheets?.['가평가시트'];
-    const annual = sheet ? extractAnnualValueSeries(sheet) : { series: [], meta: null };
     const margins = extractOperatingMargins(workbook);
 
     return {
-      projectedSales: sheet ? extractProjectedSales(sheet) : [],
-      annualValue: annual.series,
-      annualMeta: annual.meta,
+      ...readForecast(workbook),
       operatingMargins: margins.series,
       operatingMarginMeta: margins.meta,
     };

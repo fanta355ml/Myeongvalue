@@ -143,7 +143,7 @@
       <div class="myeong-chart-card myeong-chart-card-main">
         <div class="myeong-chart-head"><div><div class="myeong-chart-title">차년도별 추정매출액</div><div class="myeong-chart-sub">현금흐름 추정기간 동안 가치산정에 적용되는 차년도별 매출액임.</div></div></div>
         ${makeBarLineSvg(series,{main:true,height:218,barWidth:52,valueDigits:1,unitText:'단위: 억 원',ariaLabel:'차년도별 추정매출액 추이'})}
-        <div class="myeong-chart-source">* 출처: 업로드 Excel 가평가시트 17행.</div>
+        <div class="myeong-chart-source">* 출처: 업로드 Excel 가평가시트의 차년도별 일할계산 매출액.</div>
       </div>`;
   }
 
