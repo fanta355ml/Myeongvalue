@@ -321,7 +321,7 @@ function parseAmountText(text, requireValueKeyword = false) {
 
   const amountExpression = '(\\d+(?:\\.\\d+)?(?:\\s*[~-]\\s*\\d+(?:\\.\\d+)?)?\\s*억\\s*원)';
   const pattern = requireValueKeyword
-    ? new RegExp(`(?:가치평가금액|가치금액|평가금액)\\s*(?:은|은\\s*약|:)?\\s*(?:약\\s*)?${amountExpression}`)
+    ? new RegExp(`(?:가평가\\s*가치\\s*범위|가치평가금액|가치금액|평가금액)\\s*(?:은|는|:)?\\s*(?:약\\s*)?${amountExpression}`)
     : new RegExp(amountExpression);
 
   const match = source.match(pattern);
@@ -473,7 +473,7 @@ fileInput.addEventListener('change', async (event) => {
     const workbook = XLSX.read(buffer, { type: 'array', cellDates: false, cellNF: true });
     currentData = readWorkbookData(workbook);
     notesInput.value = currentData.specialNotes || '';
-    reviewInput.value = currentData.reviewOpinion || '';
+    reviewInput.value = window.buildQuickValuationReview?.(workbook, currentData.reviewOpinion) ?? currentData.reviewOpinion;
     valuationAmountInput.value = currentData.valuationAmount || '';
     guideEl.textContent = `※ ${currentData.specialGuide}`;
     populateContactSelect(currentData);

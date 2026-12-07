@@ -189,6 +189,26 @@
     };
   }
 
+  // Build the initial editable opinion from the same workbook as the report.
+  // Subsequent preview and print operations use the evaluator's edited text.
+  window.buildQuickValuationReview = function (workbook, opinion) {
+    const original = String(opinion ?? '').trim();
+    if (!original || /^(?:가치산정 불가|산정 보류|미산정)/.test(original)) return original;
+    const notes = readForecast(workbook).annualMeta?.salesNotes || [];
+    const additions = notes.filter(note => !original.includes(note)).map(note => '- ' + note);
+    if (!additions.length) return original;
+
+    const lines = original.split(/\r?\n/);
+    const conclusion = /(?:가평가\s*가치\s*범위|가치평가금액|가치금액|기술가치|평가금액|가치평가액|가치산정액)\s*(?:은|는|으로|:)/;
+    // Scan backwards to preserve the preceding company and patent discussion.
+    let insertAt = lines.length;
+    for (let i = lines.length - 1; i >= 0; i--) {
+      if (conclusion.test(lines[i])) { insertAt = i; break; }
+    }
+    lines.splice(insertAt, 0, ...additions);
+    return lines.join('\n');
+  };
+
   function extractOperatingMargins(workbook) {
     const sheet = workbook?.Sheets?.['업종평균'];
     if (!sheet) {
