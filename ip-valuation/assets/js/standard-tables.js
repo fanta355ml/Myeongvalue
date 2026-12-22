@@ -27,6 +27,44 @@ const MvTables = (() => {
         return true;
       };
       if (
+        c.excelNotes &&
+        c.financials?.length &&
+        cells.some((r) => text(r[0] || "") === "〔결산일1〕")
+      ) {
+        const header =
+          cells.find((r) => r.some((x) => text(x) === "결산일자"))?.map(text) ||
+          [];
+        const full =
+          header.slice(-7).join("/") ===
+          "결산일자/총자산/납입자본금/자본총계/매출액/영업이익/순이익";
+        const equity =
+          header.length === 4 &&
+          header.join("/").startsWith("결산일자/총자산/자본총계/자기자본비율");
+        if (!full && !equity) return t;
+        cells.forEach((r, i) => {
+          const number = text(r[0] || "").match(/^〔결산일([1-5])〕$/)?.[1];
+          const f = c.financials[Number(number) - 1];
+          if (!f) return;
+          const values = full
+            ? [f.assets, f.paid, f.equity, f.revenue, f.operating, f.net]
+            : [
+                f.assets,
+                f.equity,
+                f.assets ? (f.equity / f.assets) * 100 : undefined,
+              ];
+          if (values.length !== r.length - 1) {
+            warnings.push("재무정보 표 열 수 확인");
+            return;
+          }
+          values.forEach((x, j) => {
+            if (
+              !Number.isFinite(x) ||
+              !stage(i, j + 1, value(x) + (equity && j === 2 ? "%" : ""))
+            )
+              warnings.push(f.closingDate + " 재무표 미입력 또는 기존 셀 확인");
+          });
+        });
+      } else if (
         headers[1] === "1차년도" &&
         cells[6]?.length &&
         text(cells[6][0]) === "현가계수" &&

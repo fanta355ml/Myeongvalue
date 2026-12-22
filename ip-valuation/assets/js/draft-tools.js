@@ -287,9 +287,9 @@ const MvDraft = (() => {
       const first = h.cashFlows?.[0],
         last = h.cashFlows?.at(-1);
       if (first && last) {
-        fields["1차년도 기간"] = first.period;
+        if (first.period) fields["1차년도 기간"] = first.period;
         fields["마지막 차수"] = h.cashFlows.length;
-        fields["마지막 차년도 반영기간"] = last.period;
+        if (last.period) fields["마지막 차년도 반영기간"] = last.period;
         if (real(first.sales)) fields["1차년도 매출"] = fmt(first.sales);
         if (real(last.sales)) fields["최종 차년도 매출"] = fmt(last.sales);
       }
@@ -374,8 +374,15 @@ const MvDraft = (() => {
       throw Error(
         "이 표준서식은 IP담보 로열티Ⅱ 전용입니다. 다른 모형은 본문 초안을 이용하세요.",
       );
-    const dict = { ...data(c), ...c.extra },
-      zip = Uh(bytes),
+    return writeTemplate(
+      bytes,
+      c,
+      { ...data(c), ...c.extra },
+      c.patents.length,
+    );
+  }
+  function writeTemplate(bytes, c, dict, expectedCount) {
+    const zip = Uh(bytes),
       parts = Object.keys(zip).filter((k) =>
         /^Contents\/section\d+\.xml$/.test(k),
       );
@@ -384,8 +391,8 @@ const MvDraft = (() => {
     const template = parts.map((k) => Fh(zip[k])).join("");
     if (!template.includes("〔기업명〕") || !template.includes("〔IP가치〕"))
       throw Error("표준보고서 입력표시를 찾지 못했습니다.");
-    const count = template.includes("〔등록번호4〕") ? 4 : 1;
-    if (c.patents.length !== count)
+    const count = MvForms.countPatents(template);
+    if (expectedCount !== count)
       throw Error(
         "이 양식은 특허 " +
           count +
@@ -394,7 +401,7 @@ const MvDraft = (() => {
           "건과 다릅니다.",
       );
     let hits = 0,
-      unfilled = new Set();
+      unfilled = new Set(c.excelNotes || []);
     if (c.snapshot.pending)
       unfilled.add(
         "평점 검토 후 산정액 재확인 · 미검토 " + c.snapshot.pending + "건",
@@ -447,7 +454,7 @@ const MvDraft = (() => {
         out[key] = key === "version.xml" ? [body, { level: 0 }] : body;
     return { bytes: Hh(out, { level: 6 }), hits, unfilled: [...unfilled] };
   }
-  return { dcf, sections, fill, data };
+  return { dcf, sections, fill, data, writeTemplate };
 })();
 function mvSaveAs(body, name, type) {
   const link = document.createElement("a"),
@@ -497,7 +504,7 @@ function mvReportDraft(c) {
     "거래처별 수주 및 발주 현황",
   ];
   const priorArt = Array.from(
-    { length: c.patents.length === 4 ? 7 : 3 },
+    { length: c.patents.length === 13 ? 6 : c.patents.length === 4 ? 7 : 3 },
     (_, i) => "문헌" + (i + 1),
   );
   d.className = "mv-import mv-draft";
@@ -505,16 +512,16 @@ function mvReportDraft(c) {
     <section><p>〔 〕 안의 근거와 수치는 평가자가 확인합니다. 수정한 본문은 텍스트 파일로 저장하세요.</p>
     <div class="mv-blocks"></div>
     <details><summary>표준 HWPX에 기본정보·특허·산정값 채우기</summary>
-    <p>IP담보 로열티Ⅱ · 1건형 또는 4건형 원본의 〔 〕 표시를 채웁니다. 위에서 편집한 본문은 TXT로 따로 저장하세요.</p>
+    <p>IP담보 로열티Ⅱ · 1건형·4건형·13건형 원본의 〔 〕 표시를 채웁니다. 위에서 편집한 본문은 TXT로 따로 저장하세요.</p>
     <p class="mv-stored"></p>
     <input aria-label="표준보고서 양식" type="file" accept=".hwpx,.zip" multiple>
     <button class="mv-register">빈 양식 등록·교체</button> <button class="mv-clear">등록 해제</button>
     <p>양식 묶음 ZIP은 한 번 등록하면 이 브라우저에서 다시 사용할 수 있습니다. 개별 HWPX는 등록 없이 바로 저장할 수 있습니다.</p>
     <div class="mv-dcf">${["신청인", "기술명", "발급일", "발급번호", "착수일", "종료일", "소재지", "목표시장명", "주요 사업", "판단의 주요 근거", "사업화계획 추진 타당성 종합의견"].map((k) => "<label>" + k + '<input data-token="' + k + '" placeholder="선택 입력"></label>').join("")}</div>
-    <details><summary>v2.2 · 매출 근거 및 선행기술 입력</summary>
+    <details><summary>매출 근거 및 선행기술 입력</summary>
     <p>확인한 근거만 입력하세요. 문헌번호와 관련도는 자동으로 추정하지 않습니다. 구형 양식에 없는 항목은 반영되지 않습니다.</p>
     <div class="mv-dcf">${manualFields(evidence)}</div>
-    ${priorArt.map((prefix) => '<div class="mv-dcf">' + manualFields(["번호", "일자", "관련도", ...(c.patents.length === 4 ? ["대응특허"] : [])].map((key) => prefix + " " + key)) + "</div>").join("")}
+    ${priorArt.map((prefix) => '<div class="mv-dcf">' + manualFields(["번호", "일자", "관련도", ...(c.patents.length > 1 ? ["대응특허"] : [])].map((key) => prefix + " " + key)) + "</div>").join("")}
     </details>
     <button class="mv-fill">HWPX 초안 저장</button> <button class="mv-check" hidden>미입력·검토 목록 저장</button><p role="status"></p></details></section>
     <footer><button class="mv-copy">전체 복사</button><button class="mv-confirm">본문 TXT 저장</button></footer>`;
@@ -565,27 +572,6 @@ function mvReportDraft(c) {
 
 function mvDcfPreview() {
   const d = document.createElement("dialog");
-  const manualFields = (keys) =>
-    keys
-      .map(
-        (k) =>
-          "<label>" +
-          k +
-          '<input data-token="' +
-          k +
-          '" placeholder="선택 입력"></label>',
-      )
-      .join("");
-  const evidence = [
-    "직접 경쟁하는 제품군",
-    "제품별 매출 구분자료",
-    "매출에 포함한 품목 및 거래범위",
-    "거래처별 수주 및 발주 현황",
-  ];
-  const priorArt = Array.from(
-    { length: c.patents.length === 4 ? 7 : 3 },
-    (_, i) => "문헌" + (i + 1),
-  );
   d.className = "mv-import mv-draft";
   d.innerHTML = `<header><div><small>BLACKHOLE　 /　 DCF</small><h2>현금흐름할인법 검산 초안</h2></div><button>닫기</button></header>
   <section>

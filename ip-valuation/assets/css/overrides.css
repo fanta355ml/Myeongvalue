@@ -1046,3 +1046,70 @@ dialog.mv-import{margin:auto;padding:0;border:0;border-radius:16px;width:min(110
 .myeong-chart-card .myeong-chart-line{stroke:#b27622!important}
 .myeong-chart-card .myeong-chart-dot{fill:#b27622!important}
 .myeong-profitability-legend i.is-company{background:#14395f}
+.upload-card[data-mv-file]{border:2px dashed #88a7be;background:#f5faff;transition:background .15s,border-color .15s}
+.upload-card[data-mv-file]:focus-within,.upload-card[data-mv-file]:hover{border-color:#236494}
+.upload-card[data-mv-file].mv-over{background:#dcfaf2;border-color:#087665;box-shadow:0 0 0 3px #09807322}
+.upload-card .mv-drop-title{display:block;font-size:17px;color:#14395f;margin-bottom:3px}
+.upload-card[data-mv-file] .upload-copy small{font-size:12px;color:#526378;line-height:1.5;word-break:keep-all}
+.upload-card[data-mv-file] .upload-copy strong{font-size:14px;white-space:normal;overflow-wrap:anywhere}
+.upload-card[data-mv-file] .upload-copy .eyebrow{display:block;margin-top:9px}
+.upload-card[data-mv-file]>button{font-size:14px;padding:10px 13px}
+.upload-card[data-mv-file] .mv-drop-notice{flex-basis:100%;font-size:14px;color:#9d3018;font-weight:700}
+.top-actions .mv-manage{background:#114d60;color:white;border-color:#114d60;font-size:14px;white-space:nowrap}
+.mv-draft.mv-form-manager{max-width:650px}
+.mv-draft.mv-form-manager .mv-stored{white-space:pre-line;overflow-wrap:anywhere;line-height:1.8;background:#e9f3f9;padding:16px}
+.mv-form-manager input[type=file]{width:100%;font-size:15px;padding:14px;border:1px dashed #7198ba;border-radius:8px}
+.mv-form-manager section p{font-size:15px;line-height:1.7}
+.mv-sheet{color:#183450;min-width:0;max-width:100%;background:#fff;border:1px solid #d5dfeb;padding:16px;border-radius:12px;font-size:15px;line-height:1.5}
+.ms-toolbar,.ms-drop{display:flex;flex-wrap:wrap;gap:9px;align-items:center;margin-bottom:12px}
+.ms-drop{padding:14px;border:2px dashed #8fafcc;border-radius:10px;background:#f4f9fd}
+.ms-drop.mv-over{border-color:#10816e;background:#e0fbf0}
+.ms-drop>div{margin-right:auto}
+.ms-drop strong,.ms-drop small{display:block}
+.ms-drop small,.ms-bottom span{font-size:13px;color:#516983}
+.ms-drop .mv-drop-notice{color:#ae3416;flex-basis:100%}
+.mv-sheet button,.mv-sheet select,.mv-sheet input:not([type=checkbox]){font:inherit;font-size:14px;min-height:37px;padding:6px 11px;background:#fff;color:#14395f;border:1px solid #b5c7d8;border-radius:6px}
+.mv-sheet button{cursor:pointer;font-weight:700}
+.mv-sheet input[type=checkbox]{width:17px;height:17px;vertical-align:middle;cursor:pointer;accent-color:#086e65}
+.mv-sheet button.ms-primary,.mv-sheet button.ms-on{color:white;background:#154363;border-color:#154363}
+.mv-sheet .ms-decisions button.ms-primary,.mv-sheet .ms-bottom button{background:#09685f;color:#fff}
+.mv-sheet button:disabled{opacity:.5;cursor:default}
+.mv-sheet .ms-toolbar select{background:#ffe4c0}
+.mv-sheet .ms-product{display:flex;gap:10px;align-items:center;flex:1;min-width:260px}
+.mv-sheet .ms-product input{background:#fff7ca;flex:1;min-width:120px}
+.ms-message{color:#155476;font-size:14px;margin:10px 0;white-space:normal}
+.ms-filters input[type=search]{margin-left:auto;width:230px}
+.ms-decisions{background:#eff5fa;padding:10px;border-radius:7px}
+.ms-wrap{overflow:auto;max-height:55vh;max-width:100%;border:1px solid #cbd8e2;border-radius:7px}
+.ms-wrap table{border-collapse:separate;border-spacing:0;width:max-content;text-align:left;font-size:14px}
+.ms-wrap td,.ms-wrap th{padding:8px 10px;max-width:285px;overflow-wrap:anywhere;line-height:1.4;border-right:1px solid #d5e0eb;border-bottom:1px solid #d5e0eb;background:white;color:#1d3851}
+.ms-wrap th{position:sticky;top:0;z-index:2;color:#fff;background:#153d61;text-align:center}
+.ms-wrap th small{display:block;color:#b3d8ed;font-size:12px}
+.ms-wrap .ms-pin{position:sticky;left:0;min-width:76px;z-index:1;text-align:center}
+.ms-wrap .ms-action{left:76px;min-width:104px;box-shadow:3px 0 4px #173d5f15}
+.ms-wrap th.ms-pin{z-index:3}
+.ms-wrap td.ms-action b{color:#973c22;font-size:13px}
+.ms-wrap td.ms-entry,.ms-wrap td.ms-entry input{background:#fff8d3;padding:3px}
+.ms-wrap td.ms-entry input{border:1px solid transparent;border-radius:3px;width:100%;color:#283e55}
+.ms-wrap td.ms-auto{background:#e6f6ea}
+.ms-wrap td select{padding:4px;background:#ffecd0;font-weight:700}
+.ms-wrap td select.confirmed{background:#d5f3e9;color:#006450}
+.ms-wrap td select.excluded{background:#fde9df;color:#8d4122}
+.ms-wrap .selected td{background:#dcf0ff}
+.ms-wrap label{cursor:pointer}
+.ms-blank{position:sticky;left:0;padding:34px;text-align:center;background:#f7fbfd;color:#285579;cursor:text}
+.ms-bottom{margin:13px 0 0}
+.ms-bottom span:first-child{margin-right:auto}
+.mv-sheet :focus-visible{outline:2px solid #137b98;outline-offset:-2px}
+.mv-form-manager h3{margin:16px 0 5px;border-top:1px solid #dce5ec;padding-top:12px;color:#133852;font-size:18px}
+.mv-form-manager h3:first-child{margin:0;border:0;padding:0}
+.mv-form-manager .mv-excel-info{white-space:pre-line;overflow-wrap:anywhere}
+.mv-form-manager .mv-form-drop{padding:10px 14px;background:#f1f7ff;border:2px dashed #a5b9ca;border-radius:8px;margin-bottom:10px}
+.mv-form-manager .mv-form-drop label{font-weight:650;cursor:pointer}
+.mv-form-manager .mv-form-drop input{display:block;border:none;padding:6px 0}
+.mv-form-manager .mv-form-drop.mv-over{background:#e2f7e9;border-color:#0f8362}
+.mv-form-manager .mv-drop-notice{color:#973c22}
+.mv-sheet .ms-bottom button:not(.ms-primary){background:white;color:#164764;padding:5px 9px}
+.ms-wrap .ms-pin:first-child{width:76px;max-width:76px}
+.mv-form-manager header{position:sticky;top:0;z-index:1}
+.mv-sheet .ms-drop input[hidden]{display:none}

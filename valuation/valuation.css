@@ -21,3 +21,16 @@
 #q-adjust p{margin:6px 0;color:#d2e2ee;font-size:14px}
 @media screen{body.quick-valuation .edit-input,body.quick-valuation textarea{font-size:16px;line-height:1.58}}
 @media print{#q-adjust{display:none!important}}
+/* A native input remains available for keyboard and touch. */
+.upload-card[data-mv-file]{position:relative;border:2px dashed #7395ac;border-radius:18px;text-align:center;padding:0;transition:background .15s,border-color .15s}
+.upload-card[data-mv-file] .upload-label{padding:23px 12px 10px}
+.upload-card[data-mv-file] .upload-title{font-size:20px;letter-spacing:-.04em}
+.upload-card[data-mv-file] .upload-desc{font-size:14px;line-height:1.7}
+.upload-card[data-mv-file] #excelFile{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden;margin:0}
+.q-pick{display:inline-block;background:#efce8b;color:#112843;font-weight:800;border-radius:8px;font-size:15px;margin-top:14px;padding:8px 22px}
+.upload-card[data-mv-file] .status{overflow-wrap:anywhere;padding:0 14px 18px;font-size:14px}
+.upload-card[data-mv-file]:focus-within,.upload-card[data-mv-file]:hover{border-color:#efce8b}
+.upload-card[data-mv-file].mv-over{background:#123f4d;border-color:#7af2d7;box-shadow:0 0 0 4px #7af2d733}
+.mv-drop-notice:not([hidden]){display:block;color:#ffd3ae;padding:0 10px 16px;font-size:15px;font-weight:650}
+#reportArea.is-empty.mv-over{outline:3px dashed #7af2d7;outline-offset:-4px;background:#123f4d}
+#reportArea.is-empty .mv-drop-notice{display:block;text-align:center}

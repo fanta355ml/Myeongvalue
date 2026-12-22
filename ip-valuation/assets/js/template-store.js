@@ -25,14 +25,50 @@ const MvForms = (() => {
       ].every((p) => text.includes(p))
     )
       throw Error("IP담보 표준보고서의 미작성 원본인지 확인하세요.");
-    const count = Math.max(
-      1,
-      ...Array.from(text.matchAll(/〔등록번호(\d+)〕/g), (m) => Number(m[1])),
-    );
-    if (![1, 4].includes(count))
-      throw Error("현재 1건형과 4건형만 지원합니다.");
-    return count;
+    return countPatents(text);
   };
+  function countPatents(text) {
+    const ids = new Set(
+      Array.from(text.matchAll(/〔등록번호(\d*)〕/g), (m) => Number(m[1] || 1)),
+    );
+    const count = ids.size;
+    if (
+      ![1, 4, 13].includes(count) ||
+      !Array.from({ length: count }, (_, i) => ids.has(i + 1)).every(Boolean)
+    )
+      throw Error(
+        "등록번호가 순서대로 있는 1건형·4건형·13건형 빈 양식을 확인하세요.",
+      );
+    return count;
+  }
+  function manage() {
+    const d = document.createElement("dialog");
+    d.className = "mv-import mv-draft mv-form-manager";
+    d.setAttribute("aria-labelledby", "mv-manage-title");
+    d.innerHTML = `<header><div><small>BLACKHOLE　 /　 IP담보</small><h2 id="mv-manage-title">표준보고서 양식 관리</h2></div><button type="button">닫기</button></header>
+      <section>
+        <h3>1　표준양식 등록</h3>
+        <p>기업정보나 평가 건 없이 등록 가능 · 최초 한 번 또는 양식 교체 시</p>
+        <div class="mv-form-drop" data-mv-file="form"><label>빈 양식 ZIP 또는 HWPX를 여기에 놓거나 선택<input type="file" accept=".zip,.hwpx" aria-label="표준보고서 양식" multiple></label></div>
+        <button class="mv-register mv-confirm">빈 양식 등록·교체</button> <button class="mv-clear">등록 해제</button>
+        <p class="mv-stored">등록 양식 확인 중</p>
+        <p role="status"></p>
+        <h3>2　평가 엑셀로 초안 작성</h3>
+        <p>IP담보 로열티Ⅱ 산출표 연동 · 다른 모형은 공통 정보만 반영<br>엑셀에서 재계산 후 저장한 원본 사용</p>
+        <div class="mv-form-drop" data-mv-file="excel"><label>평가 엑셀을 여기에 놓거나 선택<input id="mv-source-xlsx" type="file" accept=".xlsx,.xlsm"></label></div>
+        <label>표준양식　<select class="mv-excel-count"><option value="1">특허 1건형</option><option value="4">특허 4건형</option><option value="13">특허 13건형</option></select></label>
+        <p class="mv-excel-info" aria-live="polite"></p>
+        <button class="mv-confirm mv-excel-save" disabled>엑셀로 HWPX 초안 저장</button> <button class="mv-excel-check" hidden>미입력·검토 목록 저장</button>
+        <p>현재 브라우저·사이트 주소에 빈 양식만 보관 · 공용 PC 등록 주의</p>
+        <p>플랫폼에서 직접 산정한 경우　결과보고서 → 정식 보고서 초안 → 표준 HWPX</p>
+      </section>`;
+    MvExcelDraft.bind(d);
+    d.querySelector("header button").onclick = () => d.close();
+    d.onclose = () => d.remove();
+    document.body.append(d);
+    attach(d, null);
+    d.showModal();
+  }
   function access(action) {
     return new Promise((resolve, reject) => {
       const req = indexedDB.open("mv-report-forms-v1", 1);
@@ -97,9 +133,8 @@ const MvForms = (() => {
     const refresh = async () => {
       const rows = await access((store) => store.getAll());
       label.textContent =
-        "이 브라우저의 양식　" +
-        (rows.map((x) => x.count + "건형 · " + x.name).join(" / ") ||
-          "등록 전");
+        "이 브라우저의 양식\n" +
+        (rows.map((x) => x.count + "건형 · " + x.name).join("\n") || "등록 전");
     };
     refresh().catch(
       () =>
@@ -134,6 +169,7 @@ const MvForms = (() => {
         status.textContent = e.message;
       }
     };
+    if (!c) return;
     d.querySelector(".mv-fill").onclick = async () => {
       try {
         if (file.files.length > 1 || /\.zip$/i.test(file.files[0]?.name))
@@ -176,5 +212,5 @@ const MvForms = (() => {
       }
     };
   }
-  return { identify, access, register, attach };
+  return { identify, countPatents, access, register, attach, manage };
 })();

@@ -121,3 +121,16 @@ html{scroll-padding-top:84px}
 .platform-screen-report a{display:block;cursor:zoom-in}
 @media(max-width:850px){.mv-answer:not([hidden]){grid-template-columns:1fr;gap:12px;padding:14px 0 24px}.mv-topics button{font-size:15px;padding:10px 14px}.mv-topics{gap:8px;margin-top:20px}.mv-consult h2{word-break:keep-all}}
 @media(prefers-reduced-motion:reduce){.reveal,.hero-slide{transition:none!important;animation:none!important}}
+.hero .hero-actions{display:grid;grid-template-columns:1fr 1.24fr 1fr;gap:10px;margin-top:30px}
+.hero .hero-actions .button{display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-width:0;padding:16px 15px;border-radius:14px;font-size:clamp(14px,1.2vw,17px);font-weight:700;letter-spacing:-.035em;word-break:keep-all}
+.hero-actions small{font-size:13px;letter-spacing:.04em;font-weight:650;opacity:.92}
+.hero-actions a:not(.button-primary) small{color:#ffdc94}
+.hero-actions .button:focus-visible{outline:3px solid #f9cb6a;outline-offset:3px}
+.hero .hero-copy{line-height:1.85}
+@media(max-width:750px){
+ .hero .hero-actions{grid-template-columns:1fr;margin-top:19px}
+ .hero .hero-actions .button{flex-direction:row;justify-content:space-between;align-items:center;padding:13px 14px}
+ .hero-actions small{font-size:12px}
+ .hero .hero-copy{font-size:15px;line-height:1.75}
+}
+@media(max-width:370px){.hero .hero-actions .button{flex-wrap:wrap;padding:12px 9px}.hero-actions small{font-size:11px}}

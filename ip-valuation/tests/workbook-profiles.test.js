@@ -27,6 +27,8 @@ const api = vm.runInNewContext(
     portion(js("valuation-engine"), "function Dm(", "function Om("),
     js("sheet-profiles"),
     js("patent-import"),
+    js("portfolio-sheet"),
+    js("excel-draft"),
     js("standard-tables"),
     js("draft-tools"),
     js("template-store"),
@@ -37,7 +39,7 @@ const api = vm.runInNewContext(
       "function parseAmountText",
       "function updateValuationConsistency",
     ),
-    "({MvTables,MvPatents,MvCalendar,MvDraft,MvForms,MvInvestment,QModel,Dm,J_,Hh,Uh,Ph,Fh,parseAmountText})",
+    "({MvExcelDraft,MvSheet,MvTables,MvPatents,MvCalendar,MvDraft,MvForms,MvInvestment,QModel,Dm,J_,Hh,Uh,Ph,Fh,parseAmountText})",
   ].join("\n"),
   context,
 );
@@ -440,4 +442,147 @@ test("v2.2 4건형의 대표 IPC와 개별 분류, 공개일, 미상값을 구�
   assert.equal(d["특허 IPC3"], undefined);
   assert.equal(d["공개일"], "2024-01-02");
   assert.equal(d.IPC, undefined);
+});
+
+test("표준보고서 1·4·13건형 구별과 중간 등록번호 누락 차단", () => {
+  const makeKeys = (n) =>
+    Array.from(
+      { length: n },
+      (_, i) => "〔등록번호" + (i ? i + 1 : "") + "〕",
+    ).join("");
+  for (const n of [1, 4, 13]) {
+    const keys = makeKeys(n);
+    assert.equal(api.MvForms.countPatents(keys + keys), n);
+  }
+  assert.throws(() =>
+    api.MvForms.countPatents(makeKeys(13).replace("〔등록번호8〕", "")),
+  );
+  assert.throws(() =>
+    api.MvForms.countPatents(
+      makeKeys(4).replace("〔등록번호3〕", "〔등록번호5〕"),
+    ),
+  );
+  assert.throws(() => api.MvForms.countPatents(makeKeys(2)));
+});
+test("13건형 마지막 특허와 첫 번째 특허의 IPC·명칭·등록번호 연결", () => {
+  const patents = Array.from({ length: 13 }, (_, i) => ({
+    registrationNo: "10-" + String(1234567 + i),
+    title: "특허" + (i + 1),
+    ipc: i ? "F24F" : "G01K",
+  }));
+  const dict = D.data({ patents, snapshot: {} });
+  assert.equal(dict["등록번호13"], "10-1234579");
+  assert.equal(dict["발명의 명칭13"], "특허13");
+  assert.equal(dict["특허 IPC13"], "F24F");
+  assert.equal(dict["특허 IPC"], "G01K");
+});
+test("파일 드롭은 유효한 한 건만 파일 선택과 동일한 change 경로로 전달", () => {
+  const events = {},
+    sent = [],
+    input = { accept: ".xlsx,.xlsm", dispatchEvent: (e) => sent.push(e.type) };
+  const label = {};
+  const zone = {
+    classList: { add() {}, remove() {} },
+    querySelector: (s) => (s.includes("input") ? input : label),
+  };
+  const doc = { addEventListener: (t, fn) => (events[t] = fn) };
+  vm.runInNewContext(read("shared/file-drop.js"), {
+    document: doc,
+    window: { addEventListener() {} },
+    Event: class {
+      constructor(t) {
+        this.type = t;
+      }
+    },
+  });
+  const drop = (...files) =>
+    events.drop({
+      target: { closest: () => zone },
+      preventDefault() {},
+      dataTransfer: { files, types: ["Files"] },
+    });
+  const good = { name: "예시.XLSX", size: 127 };
+  drop(good, good);
+  drop({ ...good, name: "bad.exe" });
+  drop({ ...good, size: 0 });
+  assert.equal(sent.length, 0);
+  drop(good);
+  assert.equal(input.files[0], good);
+  assert.deepEqual(sent, ["change"]);
+  input.disabled = true;
+  drop(good);
+  assert.equal(sent.length, 1);
+});
+test("시트 보기 · 키프리스·윕스온 열 순서와 확정·제외·복원", () => {
+  const s = api.MvSheet,
+    row = make(kip);
+  assert.equal(s.columns.kip[7], "registrationNo");
+  assert.equal(s.columns.wips[6], "registrationNo");
+  assert.equal(s.columns.kip[9], "product");
+  assert.equal(s.columns.wips[12], "product");
+  let rows = s.decide([row], [row.id], "confirmed", ctx);
+  assert.equal(s.state(rows[0]), "confirmed");
+  rows = s.decide(rows, [row.id], "excluded", ctx, "상이 제품");
+  assert.equal(rows[0].exclusionDetail, "상이 제품");
+  assert.throws(() => s.decide(rows, [row.id], "confirmed", ctx));
+  rows = s.decide(rows, [row.id], "waiting", ctx);
+  assert.equal(s.state(rows[0]), "waiting");
+  const blocked = { ...row, registrationDate: "2026-12-01" };
+  assert.throws(() => s.decide([blocked], [blocked.id], "confirmed", ctx));
+  assert.equal(
+    s.state(s.decide([blocked], [blocked.id], "waiting", ctx)[0]),
+    "excluded",
+  );
+});
+test("평가 엑셀 단독 연동 · 대상과 제외 구역 분리, 유효성 불일치 시 가액 보류", () => {
+  const s = cells({
+    C25: "현재가치",
+    C27: "지식재산유효성",
+    C28: "기술의 가치",
+    D26: 100,
+    D27: 0.6,
+    D28: 60,
+  });
+  const t = cells({
+    A4: "상태",
+    B4: "발명의명칭",
+    H4: "등록번호",
+    A5: "등록",
+    B5: "장치",
+    H5: "1012345670000",
+    A36: "등록",
+    B36: "다른장치",
+    H36: "1012345680000",
+  });
+  const book = {
+    Sheets: {
+      업체정보: cells({ C3: "시트회사" }),
+      가평가시트: s,
+      특허리스트: t,
+    },
+  };
+  const a = api.MvExcelDraft.read(book);
+  assert.equal(a.fields.기업명, "시트회사");
+  assert.equal(a.fields.등록번호, "10-1234567");
+  assert.equal(a.c.patents.length, 1);
+  assert.equal(a.fields.IP가치, "60");
+  s.D28.v = 61;
+  assert.equal(api.MvExcelDraft.read(book).fields.IP가치, undefined);
+});
+test("정보가 없는 평가 건에서도 업체정보만으로 1건 양식 부분 작성", () => {
+  const { MvExcelDraft: ex } = api;
+  const src = api.Hh({
+    mimetype: api.Ph("application/hwp+zip"),
+    "Contents/section0.xml": api.Ph(
+      "<p>〔기업명〕〔등록번호〕〔IP가치〕〔사업화제품〕〔IP유효성〕</p>",
+    ),
+  });
+  const out = ex.generate(
+    src,
+    ex.read({ Sheets: { 업체정보: cells({ C3: "샘플" }) } }),
+  );
+  assert.match(
+    api.Fh(api.Uh(out.bytes)["Contents/section0.xml"]),
+    /샘플〔등록번호〕〔IP가치〕/,
+  );
 });

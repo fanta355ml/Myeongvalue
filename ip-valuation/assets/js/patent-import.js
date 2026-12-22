@@ -355,7 +355,7 @@ const MvPatents = (() => {
   return { prepare, fromFile, merge, parse, keys, classify, date, mandatory };
 })();
 
-function mvReviewImport(existing, context, prepared) {
+function mvReviewImport(existing, context, prepared, order = "auto") {
   return new Promise((resolve) => {
     const d = document.createElement("dialog");
     d.className = "mv-import";
@@ -365,7 +365,7 @@ function mvReviewImport(existing, context, prepared) {
     <section><div class="mv-source"><label>붙여넣기 순서 <select>
     <option value="auto">제목 행으로 자동 인식</option><option value="kip">키프리스 · A~I</option>
     <option value="wips">윕스온 · A~J (I열 포함)</option><option value="wips9">윕스온 · A~H + IPC</option></select></label>
-    <p>제목 행이 없으면 열 순서를 선택하세요. 윕스온은 I열이 만료일, J열이 IPC입니다.</p>
+    <p>제목 행은 자동 인식 · 제목이 없으면 열 순서 선택 윕스온은 I열이 만료일, J열이 IPC입니다.</p>
     <textarea aria-label="엑셀 특허 목록" rows="5" placeholder="엑셀에서 복사한 특허 행을 여기에 붙여넣으세요."></textarea></div>
     <label class="mv-add"><input type="checkbox" checked> 기존 특허를 유지하고 새 번호만 추가</label>
     <p role="status"></p><div class="mv-scroll"><table><thead><tr><th>행</th><th>처리</th><th>등록 / 출원번호</th><th>발명의 명칭</th><th>IPC</th><th>권리자</th><th>사유</th></tr></thead><tbody></tbody></table></div>
@@ -375,6 +375,7 @@ function mvReviewImport(existing, context, prepared) {
       status = get("[role=status]"),
       add = get("input"),
       apply = get(".mv-confirm");
+    get("select").value = order;
     get(".mv-source").hidden = !!prepared;
     get(".mv-add").hidden = !existing.length;
     get(".mv-run").hidden = !!prepared;

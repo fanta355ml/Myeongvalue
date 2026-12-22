@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
   <title>IP QVal · IP 간이감정 | 명밸류 파트너스</title>
-  <meta name="description" content="IP 간이감정 결과보고서를 빠르게 생성하고 발급 전 내용을 검토·수정할 수 있습니다.">
+  <meta name="description" content="엑셀 기반 IP 간이감정 보고서 생성 및 발급 전 검토·수정">
   <link rel="icon" href="../assets/logo.png">
   <link rel="stylesheet" href="valuation.css?v=20261208-hanging">
   <link rel="stylesheet" href="valuation-ai-background.css">
@@ -22,7 +22,7 @@
         <div><strong>IP QVal</strong><span>AUTHORIZED ACCESS</span></div>
       </div>
       <h2 id="agencyLoginTitle">기관코드 입력</h2>
-      <p class="agency-login-desc">발급받은 기관코드를 입력한 뒤 기관 암호를 입력해 주세요.</p>
+      <p class="agency-login-desc">기관코드 확인 후 기관 암호 입력</p>
 
       <label class="agency-code-label" for="agencyCode">기관코드</label>
       <div class="agency-code-wrap">
@@ -48,7 +48,7 @@
         <div id="agencyLoginStatus" class="agency-login-status" aria-live="polite"></div>
       </div>
       <a class="agency-home-link" href="../">홈페이지로 돌아가기</a>
-      <p class="agency-login-note">※ 현재 단계의 암호 기능은 시연·내부 사용을 위한 간편 진입 제한 방식입니다.</p>
+      <p class="agency-login-note">※ 시연·내부 사용을 위한 간편 접속 제한</p>
       <p class="agency-support-contact">접속장애 문의 : <strong>010-4568-5944</strong></p>
     </section>
   </div>
@@ -66,29 +66,29 @@
     <section class="intro-panel">
       <p class="kicker">IP QVAL　 /　 EXCEL TO WEB</p>
       <h1>IP 간이감정 보고서 생성</h1>
-      <p class="lead">일반형과 투자연계형 시트의 저장값을 읽습니다. 수식 변경 후 엑셀에서 다시 계산해 저장하세요. 파일은 브라우저 안에서 처리합니다.</p>
+      <p class="lead">일반형·투자연계형 자동 인식 · 브라우저 내 파일 처리<br>수식 변경 시 엑셀에서 재계산 후 저장 필요</p>
 
-      <div class="upload-card">
+      <div class="upload-card" data-mv-file="excel">
         <label class="upload-label" for="excelFile">
-          <span class="upload-title">가평가 Excel 업로드</span>
-          <span class="upload-desc">로열티Ⅰ·Ⅱ / DCF　·　XLSX, XLSM, XLS</span>
+          <span class="upload-title">엑셀 파일을 여기로 드래그</span>
+          <span class="upload-desc">로열티Ⅰ·Ⅱ / DCF　·　XLSX, XLSM, XLS<br><span class="q-pick">또는 파일 선택</span></span>
         </label>
         <input id="excelFile" type="file" accept=".xlsx,.xlsm,.xls">
-        <div id="fileStatus" class="status">파일을 선택하면 자동으로 미리보기를 생성합니다.</div>
+        <div id="fileStatus" role="status" class="status">파일 한 개 선택 시 보고서 자동 미리보기</div>
       </div>
 
       <div class="edit-card">
         <div id="q-adjust"></div>
         <label for="contactSelect">문의처 선택 <span>평가위원 불러오기</span></label>
-        <p id="contactGuide" class="field-guide">Excel 업로드 후 데이터처리 시트의 평가위원 정보를 불러옵니다.</p>
+        <p id="contactGuide" class="field-guide">엑셀 데이터처리 시트에서 평가위원 정보 자동 인식</p>
         <select id="contactSelect" class="edit-input" disabled>
-          <option value="">Excel 업로드 후 선택할 수 있습니다.</option>
+          <option value="">엑셀 파일을 불러온 후 선택</option>
         </select>
       </div>
 
       <div class="edit-card">
         <label for="valuationAmountEdit">가치평가금액 <span>직접 수정 가능</span></label>
-        <p class="field-guide">Excel의 가치평가금액을 불러오며, 발급 전 최종 표시금액을 수정할 수 있습니다.</p>
+        <p class="field-guide">엑셀 산정액 자동 입력 · 발급 전 표시금액 수정 가능</p>
         <input id="valuationAmountEdit" class="edit-input" type="text" placeholder="예: 11.5~12억 원">
       </div>
 
@@ -100,8 +100,8 @@
 
       <div class="edit-card">
         <label for="reviewOpinionEdit">검토의견 <span>직접 수정 가능</span></label>
-        <p class="field-guide">Excel의 검토의견을 자동으로 불러옵니다. 발급 전 문구를 자유롭게 수정할 수 있으며 기존 강조 규칙은 유지됩니다.</p>
-        <textarea id="reviewOpinionEdit" rows="13" placeholder="Excel 업로드 후 검토의견이 자동으로 표시됩니다."></textarea>
+        <p class="field-guide">검토의견 자동 입력 · 문구 수정 시 기존 강조 형식 유지</p>
+        <textarea id="reviewOpinionEdit" rows="13" placeholder="엑셀 파일을 불러온 후 검토의견 자동 표시"></textarea>
       </div>
 
       <div class="action-row">
@@ -112,13 +112,13 @@
         </label>
         <button id="resetBtn" class="button" type="button">초기화</button>
       </div>
-      <p class="print-guide">※ 인쇄/PDF 저장 시 브라우저 인쇄 설정에서 <strong>배경 그래픽</strong>을 반드시 선택해 주세요.</p>
+      <p class="print-guide">※ 인쇄·PDF 저장 시 브라우저 인쇄 설정의 <strong>배경 그래픽</strong> 선택 필수</p>
     </section>
 
     <section id="reportArea" class="report-area is-empty" aria-live="polite">
       <div class="empty-report">
         <strong>간이감정 보고서 미리보기</strong>
-        <p>Excel을 업로드하면 이 영역에 보고서가 표시됩니다.</p>
+        <p>엑셀 파일을 여기에 놓거나 파일 선택 버튼으로 불러오기</p>
       </div>
     </section>
   </main>
@@ -127,7 +127,8 @@
 
   <script src="../access-control.js"></script>
   <script src="valuation-auth.js"></script>
-  <script src="../shared/rating-guide.js"></script>
+  <script src="../shared/file-drop.js"></script>
+    <script src="../shared/rating-guide.js"></script>
     <script src="../shared/zip.js"></script>
   <script src="workbook.js"></script>
   <script src="model-reader.js"></script>

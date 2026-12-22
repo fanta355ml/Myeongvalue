@@ -461,6 +461,7 @@ let qLoad=0;
 fileInput.addEventListener('change', async (event) => {
   const file = event.target.files?.[0];
   if (!file) return;
+  fileInput.value='';
   const id=++qLoad;printBtn.disabled=true;
   currentData=null;qEditor(null);reportArea.replaceChildren();valuationWarning.hidden=true;
   reviewInput.value=notesInput.value=valuationAmountInput.value='';
@@ -493,10 +494,10 @@ fileInput.addEventListener('change', async (event) => {
     selectedContact = '';
     printBtn.disabled = true;
     if (contactSelect) {
-      contactSelect.innerHTML = '<option value="">Excel 업로드 후 선택할 수 있습니다.</option>';
+      contactSelect.innerHTML = '<option value="">엑셀 파일을 불러온 후 선택</option>';
       contactSelect.disabled = true;
     }
-    if (contactGuide) contactGuide.textContent = 'Excel 업로드 후 데이터처리 시트의 인력·연락처·이메일을 불러옵니다.';
+    if (contactGuide) contactGuide.textContent = '엑셀 데이터처리 시트에서 인력·연락처·이메일 자동 인식';
     valuationWarning.hidden = true;
     valuationWarning.textContent = '';
     reportArea.classList.add('is-empty');
@@ -531,22 +532,23 @@ printBtn.addEventListener('click', () => {
 
 resetBtn.addEventListener('click', () => {
   qLoad++;qEditor(null);
+  fileInput.closest('[data-mv-file]')?.querySelector('.mv-drop-notice')?.remove();
   fileInput.value = '';
   notesInput.value = '';
   reviewInput.value = '';
   valuationAmountInput.value = '';
   selectedContact = '';
   if (contactSelect) {
-    contactSelect.innerHTML = '<option value="">Excel 업로드 후 선택할 수 있습니다.</option>';
+    contactSelect.innerHTML = '<option value="">엑셀 파일을 불러온 후 선택</option>';
     contactSelect.disabled = true;
   }
-  if (contactGuide) contactGuide.textContent = 'Excel 업로드 후 데이터처리 시트의 인력·연락처·이메일을 불러옵니다.';
+  if (contactGuide) contactGuide.textContent = '엑셀 데이터처리 시트에서 인력·연락처·이메일 자동 인식';
   valuationWarning.hidden = true;
   valuationWarning.textContent = '';
   currentData = null;
   printBtn.disabled = true;
-  fileStatus.textContent = '파일을 선택하면 자동으로 미리보기를 생성합니다.';
+  fileStatus.textContent = '파일 한 개 선택 시 보고서 자동 미리보기';
   fileStatus.className = 'status';
   reportArea.classList.add('is-empty');
-  reportArea.innerHTML = '<div class="empty-report"><strong>간이감정 보고서 미리보기</strong><p>Excel을 업로드하면 이 영역에 보고서가 표시됩니다.</p></div>';
+  reportArea.innerHTML = '<div class="empty-report"><strong>간이감정 보고서 미리보기</strong><p>엑셀 파일을 여기에 놓거나 파일 선택 버튼으로 불러오기</p></div>';
 });

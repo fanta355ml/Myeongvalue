@@ -27,7 +27,7 @@ test('main homepage places a concise platform overview immediately after the her
 
   assert.ok(platformStart > heroEnd);
   assert.ok(platformStart < aboutStart);
-  assert.match(homepage, /조건 입력부터 결과보고서까지,<br>하나의 평가 워크플로/);
+  assert.match(homepage, /특허 선별부터 가치산정까지<br>평가 결과를 보고서로/);
   assert.doesNotMatch(homepage, /하나의 평가 워크플로\.<\/h2>/);
   assert.doesNotMatch(homepage, /체계적인 기술가치평가\.<\/h2>/);
   assert.match(homepage, /기술가치 진단 및<br>사업화전략 디자인<\/h2>/);
@@ -83,4 +83,13 @@ test('public pages expose a visitor sitemap while the workbench stays out of sea
   assert.match(homepage, /<nav class="footer-sitemap" aria-label="사이트맵">/);
   assert.match(introduction, /<nav class="footer-sitemap" aria-label="사이트맵">/);
   assert.match(workbench, /<meta name="robots" content="noindex, nofollow"/);
+});
+
+test('홈페이지와 플랫폼 소개는 개조식 안내를 사용하고 두 앱은 동일한 드롭 기능을 로드', () => {
+  for (const f of ['index.html','ip-platform/index.html']) {
+    assert.doesNotMatch(read(f), /(?:입니다|합니다|습니다|해 주세요|하세요)[.?!]/);
+  }
+  for (const f of ['ip-valuation/index.html','valuation/index.html']) {
+    assert.match(read(f), /shared\/file-drop\.js/);
+  }
 });
