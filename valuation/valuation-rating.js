@@ -91,11 +91,13 @@
   }
 
   function extractRatings(workbook) {
+    const direct=QModel.ratings(workbook);
+    if(direct.length)return direct.map(x=>({...x,definition:FACTORS.find(f=>normalize(f.name)===normalize(x.name))?.definition||mvRatingGuide(x.name)||'원본 평점표 '+x.cell+' 기준'}));
     const ratings = FACTORS.map(factor => ({...factor,score:null}));
     workbook.SheetNames.forEach(sheetName => {
       const sheet = workbook.Sheets[sheetName];
       if (!sheet) return;
-      const rows = XLSX.utils.sheet_to_json(sheet,{header:1,raw:false,defval:''});
+      const rows = QWorkbook.rows(sheet);
       ratings.forEach(item => {
         if (item.score) return;
         const score = findFactorScore(rows,item);
@@ -108,7 +110,7 @@
   const markCell = (item,score) => `<td class="myeong-rating-grade ${item.score === score ? 'is-selected' : ''}">${item.score === score ? '●' : ''}</td>`;
 
   function areaTableHtml(area,items) {
-    return `<div class="myeong-rating-card"><div class="myeong-rating-area-title">${area}</div><table class="myeong-rating-table"><colgroup><col class="col-name"><col class="col-definition"><col class="col-grade"><col class="col-grade"><col class="col-grade"><col class="col-grade"><col class="col-grade"></colgroup><thead><tr><th>평가항목</th><th>정의</th><th>매우우수</th><th>우수</th><th>보통</th><th>미흡</th><th>매우미흡</th></tr></thead><tbody>${items.map(item => `<tr><td class="myeong-rating-name">${item.name}</td><td class="myeong-rating-definition">${item.definition}</td>${markCell(item,5)}${markCell(item,4)}${markCell(item,3)}${markCell(item,2)}${markCell(item,1)}</tr>`).join('')}</tbody></table></div>`;
+    return `<div class="myeong-rating-card"><div class="myeong-rating-area-title">${area}</div><table class="myeong-rating-table"><colgroup><col class="col-name"><col class="col-definition"><col class="col-grade"><col class="col-grade"><col class="col-grade"><col class="col-grade"><col class="col-grade"></colgroup><thead><tr><th>평가항목</th><th>검토 기준</th><th>매우우수</th><th>우수</th><th>보통</th><th>미흡</th><th>매우미흡</th></tr></thead><tbody>${items.map(item => `<tr><td class="myeong-rating-name">${escapeHtml(item.name)}</td><td class="myeong-rating-definition">${escapeHtml(item.definition)}</td>${markCell(item,5)}${markCell(item,4)}${markCell(item,3)}${markCell(item,2)}${markCell(item,1)}</tr>`).join('')}</tbody></table></div>`;
   }
 
   function renderRatings() {
@@ -120,13 +122,14 @@
 
     const section = document.createElement('section');
     section.className = 'report-section myeong-rating-section';
-    section.innerHTML = `<h2>5. 세부 평가등급</h2><div class="myeong-rating-layout">${['기술성','권리성','시장성','사업성'].map(area => areaTableHtml(area,ratings.filter(item => item.area === area))).join('')}</div><div class="myeong-rating-note">* 선택된 평가등급은 ●로 표시함. 평가요인 정의는 IP담보평가 평가요인 기준을 적용하며, 등급은 업로드 Excel에서 확인 가능한 값을 표시함.</div>`;
+    section.innerHTML = `<h2>5. 세부 평가등급</h2><div class="myeong-rating-layout">${['기술성','권리성','시장성','사업성'].map(area => areaTableHtml(area,ratings.filter(item => item.area === area))).join('')}</div><div class="myeong-rating-note">* 선택된 평가등급은 ●로 표시함. 평가항목은 인식한 모형 기준이며, 미입력 항목은 공란으로 표시함.</div>`;
 
     const disclaimer = report.querySelector('.disclaimer');
     if (disclaimer && disclaimer.parentElement === report) report.insertBefore(section,disclaimer);
     else report.appendChild(section);
   }
 
+  window.mvRenderRatings=renderRatings;
   let renderQueued = false;
   const scheduleRender = () => {
     if (renderQueued) return;
@@ -136,12 +139,9 @@
 
   document.addEventListener('DOMContentLoaded',() => {
     const fileInput = document.getElementById('excelFile');
-    fileInput?.addEventListener('change',async event => {
-      const file = event.target.files?.[0];
-      if (!file || typeof XLSX === 'undefined') return;
+    document.addEventListener('qval:workbook',event => {
+      const workbook=event.detail;
       try {
-        const buffer = await file.arrayBuffer();
-        const workbook = XLSX.read(buffer,{type:'array',cellDates:false,cellNF:true});
         window.quickValuationDetailedRatings = extractRatings(workbook);
       } catch (error) {
         console.warn('세부 평가등급을 읽지 못했습니다.',error);

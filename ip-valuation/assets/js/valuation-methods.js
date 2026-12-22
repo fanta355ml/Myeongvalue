@@ -36,7 +36,12 @@
         return keys.reduce((sum, key) => sum + toModel1Score(ratings[key], key), 0);
     }
 
-    function calculateEconomicLifeModel1({ q1, q2, q3, ratings, keys }) {
+    function lifeByRule(q1,q2,q3,score,rule) {
+        if(rule==="investment") return q2*(1+score/20);
+        if(score>=0)return q2+(q3-q2)*score/20;
+        return (rule==="general"?q2:q1)+(q2-q1)*score/20;
+    }
+    function calculateEconomicLifeModel1({ q1, q2, q3, ratings, keys,rule="legacy" }) {
         const firstQuartile = requireFinite(q1, "Q1");
         const median = requireFinite(q2, "Q2");
         const thirdQuartile = requireFinite(q3, "Q3");
@@ -44,15 +49,13 @@
             throw new RangeError("TCT의 Q1, Q2, Q3 순서를 확인해 주세요.");
         }
         const score = sumModel1Scores(ratings, keys);
-        const years = score < 0
-            ? firstQuartile + (median - firstQuartile) * (score / 20)
-            : median + (thirdQuartile - median) * (score / 20);
+        const years=lifeByRule(firstQuartile,median,thirdQuartile,score,rule);
         return { score, years: Math.max(0, years) };
     }
 
-    function calculateAdjustmentCoefficient1({ ratings, keys }) {
+    function calculateAdjustmentCoefficient1({ ratings, keys,investment=false }) {
         const score = sumModel1Scores(ratings, keys);
-        return { score, coefficient: 1 + score / 30 };
+        return { score, coefficient: 1 + score / (investment?40:30) };
     }
 
     function calculateTechnologyShare(rows) {
@@ -79,7 +82,7 @@
         industryResearchDevelopment,
         preparationYears,
         preparationMonths,
-        overrideRate = null,
+        investment = false, benchmarkYears, overrideRate = null,
         overrideReason = ""
     }) {
         const years = requireFinite(preparationYears, "사업화 준비기간");
@@ -90,7 +93,8 @@
         if (!Number.isInteger(extraMonths) || extraMonths < 0 || extraMonths > 11) {
             throw new RangeError("사업화 준비기간 개월은 0~11 범위의 정수여야 합니다.");
         }
-        const durationYears = years + extraMonths / 12;
+        const durationYears = benchmarkYears==null?years+extraMonths/12:requireFinite(benchmarkYears,'개척률 적용기간');
+        if(durationYears<0||durationYears>100)throw new RangeError('개척률 적용기간을 확인하세요.');
         const investmentPeriods = Math.ceil(durationYears);
         let costTotal = 0;
         let benchmarkTotal = 0;
@@ -112,7 +116,7 @@
             benchmarkTotal = (assetIncrease + researchDevelopment) * durationYears;
             if (benchmarkTotal <= 0) throw new RangeError("사업화 준비기간이 있으면 동업종 기준금액이 필요합니다.");
             ratio = costTotal / benchmarkTotal;
-            recommendedRate = ratio > 1 ? 50 : ratio >= 0.5 ? 75 : 100;
+            recommendedRate = ratio > 1 ? 50 : (investment ? ratio > 0.5 : ratio >= 0.5) ? 75 : 100;
         }
         let appliedRate = recommendedRate;
         if (overrideRate !== null && overrideRate !== "") {
@@ -459,7 +463,7 @@
         normalizeValuationMethod,
         toModel1Score,
         sumModel1Scores,
-        calculateEconomicLifeModel1,
+        lifeByRule, calculateEconomicLifeModel1,
         calculateAdjustmentCoefficient1,
         calculateTechnologyShare,
         calculatePioneeringRate,

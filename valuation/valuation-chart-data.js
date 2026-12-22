@@ -122,6 +122,7 @@
   }
 
   function readForecast(workbook) {
+    const special=QModel.extraForecast(workbook);if(special)return special;
     const projectedSales = [];
     const annualValue = [];
     const sheet = workbook?.Sheets?.['가평가시트'];
@@ -191,6 +192,7 @@
 
   function lifecycleNotes(workbook) {
     const sheet = workbook.Sheets['가평가시트'];
+    if(!sheet)return [];
     const stageRow = [10, 9].find(row => /수명주기/.test(textCell(sheet, 'C' + row)));
     if (!stageRow || !/성장률/.test(textCell(sheet, 'C' + (stageRow + 7)))) return [];
     const fiscalPeriods = numericCell(workbook.Sheets['데이터처리'], 'N14');
@@ -318,21 +320,9 @@
     const fileInput = document.getElementById('excelFile');
     if (!fileInput) return;
 
-    fileInput.addEventListener('change', async (event) => {
-      const file = event.target.files?.[0];
-      if (!file || typeof XLSX === 'undefined') {
-        window.quickValuationProjectedSalesSeries = [];
-        window.quickValuationAnnualValueSeries = [];
-        window.quickValuationAnnualValueMeta = null;
-        window.quickValuationOperatingMarginSeries = [];
-        window.quickValuationOperatingMarginMeta = null;
-        document.dispatchEvent(new CustomEvent('quickvaluation:chartdata'));
-        return;
-      }
-
+    document.addEventListener('qval:workbook', event => {
+      const workbook=event.detail;
       try {
-        const buffer = await file.arrayBuffer();
-        const workbook = XLSX.read(buffer, { type: 'array', cellDates: false, cellNF: true });
         const result = extractChartData(workbook);
         window.quickValuationProjectedSalesSeries = result.projectedSales;
         window.quickValuationAnnualValueSeries = result.annualValue;

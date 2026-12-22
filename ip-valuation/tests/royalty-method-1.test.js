@@ -391,7 +391,7 @@ test("저장·불러오기 왕복과 평가방법 없는 기존 파일의 하위
   assert.equal(methods.migrateValuationState({ salesMethod: "growth" }).valuationMethod, methods.ROYALTY_METHOD_2);
 });
 
-test("DCF 선택지는 업데이트 예정 안내만 표시하고 지원 모형으로 저장하지 않는다", () => {
+test("DCF 선택지는 독립 검산창을 열고 지원 모형으로 저장하지 않는다", () => {
   const source = fs.readFileSync(
     path.join(__dirname, "../assets/js/valuation-engine.js"),
     "utf8",
@@ -402,7 +402,8 @@ test("DCF 선택지는 업데이트 예정 안내만 표시하고 지원 모형�
   );
 
   assert.match(source, /value: `discountedCashFlow`/);
-  assert.match(source, /DCF 평가모형은 업데이트 예정입니다/);
+  assert.match(source, /DCF는 독립 검산 초안/);
+  assert.match(source,/mvDcfPreview\(\)/);
   assert.equal(methods.normalizeValuationMethod("discountedCashFlow"), methods.ROYALTY_METHOD_2);
   assert.equal(methods.migrateValuationState({ valuationMethod: "discountedCashFlow" }).valuationMethod, methods.ROYALTY_METHOD_2);
   assert.match(css, /\.method1-valuation-workbench \.quickvalue-rating-table th/);
@@ -440,7 +441,7 @@ test("모형·세금·경제적 수명 UI는 요청된 독립 선택과 확인 �
   assert.match(source, /경제적 수명의 소수점 처리와 무관한 별도 입력값입니다/);
   assert.match(source, /function Cg\(e, t\) \{\s*let n = Number\.isFinite\(Number\(e\)\) \? Math\.max\(0, Number\(e\)\) : 0/);
   assert.match(source, /function countCalendarYearPeriods/);
-  assert.match(source, /cashFlowPeriodCount = countCalendarYearPeriods\(nn, finalValuationEnd\)/);
+  assert.match(source, /cashFlowPeriodCount = sheetMode\?sheetPeriods.length:countCalendarYearPeriods\(nn, finalValuationEnd\)/);
   assert.match(source, /periodCount = cashFlowPeriodCount/);
   assert.match(source, /function bg\(e, t, n\)[\s\S]*?let i = t \+ 1/);
   assert.doesNotMatch(source, /Math\.ceil\(valuationPeriodYears\)/);
@@ -455,7 +456,7 @@ test("모형·세금·경제적 수명 UI는 요청된 독립 선택과 확인 �
   assert.match(uiFixes, /basicValuationMethodSelector/);
   assert.match(uiFixes, /purposeCard\.insertAdjacentElement\("afterend", card\)/);
   assert.match(uiFixes, /setNativeSelectValue\(currentEngineSelect, requestedMethod\)/);
-  assert.match(css, /\.valuation-method-grid > \.valuation-method-selector\s*{ display: none; }/);
+  assert.match(css, /\.valuation-method-grid > \.valuation-method-selector\s*{ display: grid; }/);
   assert.match(css, /\.valuation-method-grid > \.valuation-formula-card\s*{ grid-column: 2; }/);
   assert.match(css, /\.basic-valuation-method-selector/);
 });

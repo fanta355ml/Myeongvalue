@@ -12,3 +12,12 @@
   align-items: baseline;
   overflow-wrap: anywhere;
 }
+#q-adjust:not(:empty){background:#102b43;border:1px solid #47617a;color:#f7fafc;padding:16px;border-radius:14px;font-size:15px;line-height:1.55;margin:14px 0}
+#q-adjust details{border-top:1px solid #446077;margin-top:10px;padding:9px 0}
+#q-adjust summary{cursor:pointer;color:#fbdf9e;font-size:16px;font-weight:700}
+#q-adjust label{display:block;font-size:14px;margin-top:10px}
+#q-adjust .edit-input{margin-top:4px;color:#132741;background:#fff5cf;min-height:42px;font-size:16px;width:100%}
+#q-adjust button{margin-top:10px;background:#e1f6ed;color:#174154;font-weight:700;border:0;border-radius:7px;padding:11px;cursor:pointer}
+#q-adjust p{margin:6px 0;color:#d2e2ee;font-size:14px}
+@media screen{body.quick-valuation .edit-input,body.quick-valuation textarea{font-size:16px;line-height:1.58}}
+@media print{#q-adjust{display:none!important}}

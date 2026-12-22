@@ -4,23 +4,6 @@
    - Sub right: operating margin comparison (company vs industry)
 */
 (() => {
-  function parseSalesSeries(text) {
-    const source = String(text || '').replace(/,/g, '');
-    const matches = [...source.matchAll(/(20\d{2})년\s*(\d+(?:\.\d+)?)\s*억\s*원/g)];
-    const seen = new Set();
-    const rows = [];
-
-    for (const match of matches) {
-      const year = Number(match[1]);
-      const value = Number(match[2]);
-      if (!Number.isFinite(year) || !Number.isFinite(value) || seen.has(year)) continue;
-      seen.add(year);
-      rows.push({ label: String(year), value });
-    }
-
-    return rows.sort((a, b) => Number(a.label) - Number(b.label)).slice(-5);
-  }
-
   function formatNumber(value, digits = 2) {
     return Number(value).toLocaleString('ko-KR', {
       minimumFractionDigits: 0,
@@ -29,7 +12,7 @@
   }
 
   function makeBarLineSvg(series, options = {}) {
-    const width = 680;
+    const width = Math.max(680,series.length*60);
     const height = options.height || 190;
     const pad = { top: 34, right: 22, bottom: 38, left: 38 };
     const innerW = width - pad.left - pad.right;
@@ -65,9 +48,9 @@
       const labelY = value < 0 ? Math.min(height - 22, y + 15) : Math.max(15, y - 7);
       points.push(`${cx},${y}`);
       return `
-        <rect class="myeong-chart-bar ${options.main ? 'is-main' : ''} ${options.secondary ? 'is-secondary' : ''}" x="${x}" y="${barY}" width="${barW}" height="${barH}" rx="5"/>
+        <rect class="myeong-chart-bar ${options.main ? 'is-main' : ''} ${options.secondary ? 'is-secondary' : ''}" x="${x}" y="${barY}" width="${barW}" height="${barH}" rx="3" style="fill:url(#mv-bar-${height})"/>
         <text class="myeong-chart-value" x="${cx}" y="${labelY}">${formatNumber(value, options.valueDigits ?? 2)}</text>
-        <text class="myeong-chart-year" x="${cx}" y="${height - 14}">${d.label}</text>`;
+        <text class="myeong-chart-year" x="${cx}" y="${height - 14}">${escapeHtml(d.label)}</text>`;
     }).join('');
 
     const dots = series.map((_, i) => {
@@ -77,12 +60,13 @@
 
     return `
       <svg class="myeong-chart-svg" viewBox="0 0 ${width} ${height}" role="img" aria-label="${options.ariaLabel || '추이 그래프'}">
+        <defs><linearGradient id="mv-bar-${height}" x2="0" y2="1"><stop stop-color="#198d97"/><stop offset="1" stop-color="#10365d"/></linearGradient></defs>
         ${grid}
         <line class="myeong-chart-axis" x1="${pad.left}" y1="${zeroY}" x2="${width - pad.right}" y2="${zeroY}"/>
         <text class="myeong-chart-unit" x="${pad.left}" y="15">${options.unitText || '단위: 억 원'}</text>
         ${bars}
-        <polyline class="myeong-chart-line ${options.main ? 'is-main' : ''} ${options.secondary ? 'is-secondary' : ''}" points="${points.join(' ')}"/>
-        ${dots}
+        <polyline style="display:none" class="myeong-chart-line ${options.main ? 'is-main' : ''} ${options.secondary ? 'is-secondary' : ''}" points="${points.join(' ')}"/>
+
       </svg>`;
   }
 
@@ -145,20 +129,20 @@
         <div class="myeong-chart-head"><div><div class="myeong-chart-title">차년도별 추정매출액</div></div></div>
         ${makeBarLineSvg(series,{main:true,height:218,barWidth:52,valueDigits:1,unitText:'단위: 억 원',ariaLabel:'차년도별 추정매출액 추이'})}
         ${notes.length ? `<ul class="forecast-notes" aria-label="매출액 추정 근거">${notes.map(note => `<li>${escapeHtml(note)}</li>`).join('')}</ul>` : ''}
-        <div class="myeong-chart-source">* 출처: 업로드 Excel 가평가시트의 차년도별 일할계산 매출액.</div>
+        <div class="myeong-chart-source">* 출처: 업로드한 평가표의 차년도별 매출액.</div>
       </div>`;
   }
 
   function buildSalesCard(report) {
-    const reviewText = document.getElementById('reviewOpinionEdit')?.value || '';
-    const series = parseSalesSeries(reviewText);
+    const series=currentData?.history||[];
     if (series.length < 2) return '';
-    const growthText = report.querySelector('.summary-grid div:nth-child(7) dd')?.textContent?.trim() || '';
+    const years=Number(series.at(-1).label)-Number(series[0].label);
+    const growthText=series[0].value>0&&series.at(-1).value>=0&&years>0?(((series.at(-1).value/series[0].value)**(1/years)-1)*100).toFixed(2)+'%':'';
     return `
       <div class="myeong-chart-card myeong-chart-card-sub">
-        <div class="myeong-chart-head"><div><div class="myeong-chart-title">최근 매출액 추이</div><div class="myeong-chart-sub">최근 연도별 매출액 흐름.</div></div>${growthText ? `<div class="myeong-chart-badge">CAGR ${growthText}</div>` : ''}</div>
+        <div class="myeong-chart-head"><div><div class="myeong-chart-title">최근 매출액 추이</div><div class="myeong-chart-sub">최근 연도별 매출액 흐름.</div></div>${growthText ? `<div class="myeong-chart-badge">CAGR ${escapeHtml(growthText)}</div>` : ''}</div>
         ${makeBarLineSvg(series,{height:164,barWidth:68,valueDigits:2,unitText:'단위: 억 원',ariaLabel:'최근 매출액 추이'})}
-        <div class="myeong-chart-source">* 출처: CRETOP 기업정보 검색결과.</div>
+        <div class="myeong-chart-source">* 출처: 평가시트 결산 매출액.</div>
       </div>`;
   }
 
@@ -215,6 +199,7 @@
     summarySection.after(section);
   }
 
+  window.mvRenderCharts=renderCharts;
   let renderQueued = false;
   function scheduleRender() {
     if (renderQueued) return;

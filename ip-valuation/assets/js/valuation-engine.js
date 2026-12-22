@@ -1,5 +1,5 @@
 function Dm(e) {
-    return e.includes(`상장`) ? `listed` : e.includes(`대기업`) ? `large` : e.includes(`중기업`) || e.includes(`중견`) ? `medium` : e.includes(`창업`) ? `startup` : `small`;
+    return !/비\s*상장|미상장/.test(e) && e.includes(`상장`) ? `listed` : e.includes(`대기업`) ? `large` : e.includes(`중기업`) || e.includes(`중견`) ? `medium` : e.includes(`창업`) ? `startup` : `small`;
 }
 
 function Om(e) {
@@ -20,474 +20,6 @@ function jm(e, t) {
     return `${e.label} (${e.versions[t]})`;
 }
 
-var Mm = Uint8Array, Nm = Uint16Array, Pm = Uint32Array, Fm = new Mm([ 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5, 0, 0, 0, 0 ]), Im = new Mm([ 0, 0, 0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 9, 9, 10, 10, 11, 11, 12, 12, 13, 13, 0, 0 ]), Lm = new Mm([ 16, 17, 18, 0, 8, 7, 9, 6, 10, 5, 11, 4, 12, 3, 13, 2, 14, 1, 15 ]), Rm = function(e, t) {
-    for (var n = new Nm(31), r = 0; r < 31; ++r) n[r] = t += 1 << e[r - 1];
-    for (var i = new Pm(n[30]), r = 1; r < 30; ++r) for (var a = n[r]; a < n[r + 1]; ++a) i[a] = a - n[r] << 5 | r;
-    return [ n, i ];
-}, zm = Rm(Fm, 2), Bm = zm[0], Vm = zm[1];
-
-Bm[28] = 258, Vm[258] = 28;
-
-for (var Hm = Rm(Im, 0), Um = Hm[0], Wm = Hm[1], Gm = new Nm(32768), Km = 0; Km < 32768; ++Km) {
-    var qm = (Km & 43690) >>> 1 | (Km & 21845) << 1;
-    qm = (qm & 52428) >>> 2 | (qm & 13107) << 2, qm = (qm & 61680) >>> 4 | (qm & 3855) << 4,
-    Gm[Km] = ((qm & 65280) >>> 8 | (qm & 255) << 8) >>> 1;
-}
-
-for (var Jm = function(e, t, n) {
-    for (var r = e.length, i = 0, a = new Nm(t); i < r; ++i) e[i] && ++a[e[i] - 1];
-    var o = new Nm(t);
-    for (i = 0; i < t; ++i) o[i] = o[i - 1] + a[i - 1] << 1;
-    var s;
-    if (n) {
-        s = new Nm(1 << t);
-        var c = 15 - t;
-        for (i = 0; i < r; ++i) if (e[i]) for (var l = i << 4 | e[i], u = t - e[i], d = o[e[i] - 1]++ << u, f = d | (1 << u) - 1; d <= f; ++d) s[Gm[d] >>> c] = l;
-    } else for (s = new Nm(r), i = 0; i < r; ++i) e[i] && (s[i] = Gm[o[e[i] - 1]++] >>> 15 - e[i]);
-    return s;
-}, Ym = new Mm(288), Km = 0; Km < 144; ++Km) Ym[Km] = 8;
-
-for (var Km = 144; Km < 256; ++Km) Ym[Km] = 9;
-
-for (var Km = 256; Km < 280; ++Km) Ym[Km] = 7;
-
-for (var Km = 280; Km < 288; ++Km) Ym[Km] = 8;
-
-for (var Xm = new Mm(32), Km = 0; Km < 32; ++Km) Xm[Km] = 5;
-
-var Zm = Jm(Ym, 9, 0), Qm = Jm(Ym, 9, 1), $m = Jm(Xm, 5, 0), eh = Jm(Xm, 5, 1), th = function(e) {
-    for (var t = e[0], n = 1; n < e.length; ++n) e[n] > t && (t = e[n]);
-    return t;
-}, nh = function(e, t, n) {
-    var r = t / 8 | 0;
-    return (e[r] | e[r + 1] << 8) >> (t & 7) & n;
-}, rh = function(e, t) {
-    var n = t / 8 | 0;
-    return (e[n] | e[n + 1] << 8 | e[n + 2] << 16) >> (t & 7);
-}, ih = function(e) {
-    return (e + 7) / 8 | 0;
-}, ah = function(e, t, n) {
-    (t == null || t < 0) && (t = 0), (n == null || n > e.length) && (n = e.length);
-    var r = new (e.BYTES_PER_ELEMENT == 2 ? Nm : e.BYTES_PER_ELEMENT == 4 ? Pm : Mm)(n - t);
-    return r.set(e.subarray(t, n)), r;
-}, oh = [ `unexpected EOF`, `invalid block type`, `invalid length/literal`, `invalid distance`, `stream finished`, `no stream handler`, , `no callback`, `invalid UTF-8 data`, `extra field too long`, `date not in range 1980-2099`, `filename too long`, `stream finishing`, `invalid zip data` ], sh = function(e, t, n) {
-    var r = Error(t || oh[e]);
-    if (r.code = e, Error.captureStackTrace && Error.captureStackTrace(r, sh), !n) throw r;
-    return r;
-}, ch = function(e, t, n) {
-    var r = e.length;
-    if (!r || n && n.f && !n.l) return t || new Mm(0);
-    var i = !t || n, a = !n || n.i;
-    n ||= {}, t ||= new Mm(r * 3);
-    var o = function(e) {
-        var n = t.length;
-        if (e > n) {
-            var r = new Mm(Math.max(n * 2, e));
-            r.set(t), t = r;
-        }
-    }, s = n.f || 0, c = n.p || 0, l = n.b || 0, u = n.l, d = n.d, f = n.m, p = n.n, m = r * 8;
-    do {
-        if (!u) {
-            s = nh(e, c, 1);
-            var h = nh(e, c + 1, 3);
-            if (c += 3, !h) {
-                var g = ih(c) + 4, _ = e[g - 4] | e[g - 3] << 8, v = g + _;
-                if (v > r) {
-                    a && sh(0);
-                    break;
-                }
-                i && o(l + _), t.set(e.subarray(g, v), l), n.b = l += _, n.p = c = v * 8, n.f = s;
-                continue;
-            } else if (h == 1) u = Qm, d = eh, f = 9, p = 5; else if (h == 2) {
-                var y = nh(e, c, 31) + 257, b = nh(e, c + 10, 15) + 4, x = y + nh(e, c + 5, 31) + 1;
-                c += 14;
-                for (var S = new Mm(x), C = new Mm(19), w = 0; w < b; ++w) C[Lm[w]] = nh(e, c + w * 3, 7);
-                c += b * 3;
-                for (var T = th(C), E = (1 << T) - 1, D = Jm(C, T, 1), w = 0; w < x; ) {
-                    var O = D[nh(e, c, E)];
-                    c += O & 15;
-                    var g = O >>> 4;
-                    if (g < 16) S[w++] = g; else {
-                        var k = 0, A = 0;
-                        for (g == 16 ? (A = 3 + nh(e, c, 3), c += 2, k = S[w - 1]) : g == 17 ? (A = 3 + nh(e, c, 7),
-                        c += 3) : g == 18 && (A = 11 + nh(e, c, 127), c += 7); A--; ) S[w++] = k;
-                    }
-                }
-                var j = S.subarray(0, y), M = S.subarray(y);
-                f = th(j), p = th(M), u = Jm(j, f, 1), d = Jm(M, p, 1);
-            } else sh(1);
-            if (c > m) {
-                a && sh(0);
-                break;
-            }
-        }
-        i && o(l + 131072);
-        for (var N = (1 << f) - 1, P = (1 << p) - 1, F = c; ;F = c) {
-            var k = u[rh(e, c) & N], I = k >>> 4;
-            if (c += k & 15, c > m) {
-                a && sh(0);
-                break;
-            }
-            if (k || sh(2), I < 256) t[l++] = I; else if (I == 256) {
-                F = c, u = null;
-                break;
-            } else {
-                var L = I - 254;
-                if (I > 264) {
-                    var w = I - 257, ee = Fm[w];
-                    L = nh(e, c, (1 << ee) - 1) + Bm[w], c += ee;
-                }
-                var te = d[rh(e, c) & P], R = te >>> 4;
-                te || sh(3), c += te & 15;
-                var M = Um[R];
-                if (R > 3) {
-                    var ee = Im[R];
-                    M += rh(e, c) & (1 << ee) - 1, c += ee;
-                }
-                if (c > m) {
-                    a && sh(0);
-                    break;
-                }
-                i && o(l + 131072);
-                for (var z = l + L; l < z; l += 4) t[l] = t[l - M], t[l + 1] = t[l + 1 - M], t[l + 2] = t[l + 2 - M],
-                t[l + 3] = t[l + 3 - M];
-                l = z;
-            }
-        }
-        n.l = u, n.p = F, n.b = l, n.f = s, u && (s = 1, n.m = f, n.d = d, n.n = p);
-    } while (!s);
-    return l == t.length ? t : ah(t, 0, l);
-}, lh = function(e, t, n) {
-    n <<= t & 7;
-    var r = t / 8 | 0;
-    e[r] |= n, e[r + 1] |= n >>> 8;
-}, uh = function(e, t, n) {
-    n <<= t & 7;
-    var r = t / 8 | 0;
-    e[r] |= n, e[r + 1] |= n >>> 8, e[r + 2] |= n >>> 16;
-}, dh = function(e, t) {
-    for (var n = [], r = 0; r < e.length; ++r) e[r] && n.push({
-        s: r,
-        f: e[r]
-    });
-    var i = n.length, a = n.slice();
-    if (!i) return [ vh, 0 ];
-    if (i == 1) {
-        var o = new Mm(n[0].s + 1);
-        return o[n[0].s] = 1, [ o, 1 ];
-    }
-    n.sort(function(e, t) {
-        return e.f - t.f;
-    }), n.push({
-        s: -1,
-        f: 25001
-    });
-    var s = n[0], c = n[1], l = 0, u = 1, d = 2;
-    for (n[0] = {
-        s: -1,
-        f: s.f + c.f,
-        l: s,
-        r: c
-    }; u != i - 1; ) s = n[n[l].f < n[d].f ? l++ : d++], c = n[l != u && n[l].f < n[d].f ? l++ : d++],
-    n[u++] = {
-        s: -1,
-        f: s.f + c.f,
-        l: s,
-        r: c
-    };
-    for (var f = a[0].s, r = 1; r < i; ++r) a[r].s > f && (f = a[r].s);
-    var p = new Nm(f + 1), m = fh(n[u - 1], p, 0);
-    if (m > t) {
-        var r = 0, h = 0, g = m - t, _ = 1 << g;
-        for (a.sort(function(e, t) {
-            return p[t.s] - p[e.s] || e.f - t.f;
-        }); r < i; ++r) {
-            var v = a[r].s;
-            if (p[v] > t) h += _ - (1 << m - p[v]), p[v] = t; else break;
-        }
-        for (h >>>= g; h > 0; ) {
-            var y = a[r].s;
-            p[y] < t ? h -= 1 << t - p[y]++ - 1 : ++r;
-        }
-        for (;r >= 0 && h; --r) {
-            var b = a[r].s;
-            p[b] == t && (--p[b], ++h);
-        }
-        m = t;
-    }
-    return [ new Mm(p), m ];
-}, fh = function(e, t, n) {
-    return e.s == -1 ? Math.max(fh(e.l, t, n + 1), fh(e.r, t, n + 1)) : t[e.s] = n;
-}, ph = function(e) {
-    for (var t = e.length; t && !e[--t]; ) ;
-    for (var n = new Nm(++t), r = 0, i = e[0], a = 1, o = function(e) {
-        n[r++] = e;
-    }, s = 1; s <= t; ++s) if (e[s] == i && s != t) ++a; else {
-        if (!i && a > 2) {
-            for (;a > 138; a -= 138) o(32754);
-            a > 2 && (o(a > 10 ? a - 11 << 5 | 28690 : a - 3 << 5 | 12305), a = 0);
-        } else if (a > 3) {
-            for (o(i), --a; a > 6; a -= 6) o(8304);
-            a > 2 && (o(a - 3 << 5 | 8208), a = 0);
-        }
-        for (;a--; ) o(i);
-        a = 1, i = e[s];
-    }
-    return [ n.subarray(0, r), t ];
-}, mh = function(e, t) {
-    for (var n = 0, r = 0; r < t.length; ++r) n += e[r] * t[r];
-    return n;
-}, hh = function(e, t, n) {
-    var r = n.length, i = ih(t + 2);
-    e[i] = r & 255, e[i + 1] = r >>> 8, e[i + 2] = e[i] ^ 255, e[i + 3] = e[i + 1] ^ 255;
-    for (var a = 0; a < r; ++a) e[i + a + 4] = n[a];
-    return (i + 4 + r) * 8;
-}, gh = function(e, t, n, r, i, a, o, s, c, l, u) {
-    lh(t, u++, n), ++i[256];
-    for (var d = dh(i, 15), f = d[0], p = d[1], m = dh(a, 15), h = m[0], g = m[1], _ = ph(f), v = _[0], y = _[1], b = ph(h), x = b[0], S = b[1], C = new Nm(19), w = 0; w < v.length; ++w) C[v[w] & 31]++;
-    for (var w = 0; w < x.length; ++w) C[x[w] & 31]++;
-    for (var T = dh(C, 7), E = T[0], D = T[1], O = 19; O > 4 && !E[Lm[O - 1]]; --O) ;
-    var k = l + 5 << 3, A = mh(i, Ym) + mh(a, Xm) + o, j = mh(i, f) + mh(a, h) + o + 14 + 3 * O + mh(C, E) + (2 * C[16] + 3 * C[17] + 7 * C[18]);
-    if (k <= A && k <= j) return hh(t, u, e.subarray(c, c + l));
-    var M, N, P, F;
-    if (lh(t, u, 1 + (j < A)), u += 2, j < A) {
-        M = Jm(f, p, 0), N = f, P = Jm(h, g, 0), F = h;
-        var I = Jm(E, D, 0);
-        lh(t, u, y - 257), lh(t, u + 5, S - 1), lh(t, u + 10, O - 4), u += 14;
-        for (var w = 0; w < O; ++w) lh(t, u + 3 * w, E[Lm[w]]);
-        u += 3 * O;
-        for (var L = [ v, x ], ee = 0; ee < 2; ++ee) for (var te = L[ee], w = 0; w < te.length; ++w) {
-            var R = te[w] & 31;
-            lh(t, u, I[R]), u += E[R], R > 15 && (lh(t, u, te[w] >>> 5 & 127), u += te[w] >>> 12);
-        }
-    } else M = Zm, N = Ym, P = $m, F = Xm;
-    for (var w = 0; w < s; ++w) if (r[w] > 255) {
-        var R = r[w] >>> 18 & 31;
-        uh(t, u, M[R + 257]), u += N[R + 257], R > 7 && (lh(t, u, r[w] >>> 23 & 31), u += Fm[R]);
-        var z = r[w] & 31;
-        uh(t, u, P[z]), u += F[z], z > 3 && (uh(t, u, r[w] >>> 5 & 8191), u += Im[z]);
-    } else uh(t, u, M[r[w]]), u += N[r[w]];
-    return uh(t, u, M[256]), u + N[256];
-}, _h = new Pm([ 65540, 131080, 131088, 131104, 262176, 1048704, 1048832, 2114560, 2117632 ]), vh = new Mm(0), yh = function(e, t, n, r, i, a) {
-    var o = e.length, s = new Mm(r + o + 5 * (1 + Math.ceil(o / 7e3)) + i), c = s.subarray(r, s.length - i), l = 0;
-    if (!t || o < 8) for (var u = 0; u <= o; u += 65535) {
-        var d = u + 65535;
-        d >= o && (c[l >> 3] = a), l = hh(c, l + 1, e.subarray(u, d));
-    } else {
-        for (var f = _h[t - 1], p = f >>> 13, m = f & 8191, h = (1 << n) - 1, g = new Nm(32768), _ = new Nm(h + 1), v = Math.ceil(n / 3), y = 2 * v, b = function(t) {
-            return (e[t] ^ e[t + 1] << v ^ e[t + 2] << y) & h;
-        }, x = new Pm(25e3), S = new Nm(288), C = new Nm(32), w = 0, T = 0, u = 0, E = 0, D = 0, O = 0; u < o; ++u) {
-            var k = b(u), A = u & 32767, j = _[k];
-            if (g[A] = j, _[k] = A, D <= u) {
-                var M = o - u;
-                if ((w > 7e3 || E > 24576) && M > 423) {
-                    l = gh(e, c, 0, x, S, C, T, E, O, u - O, l), E = w = T = 0, O = u;
-                    for (var N = 0; N < 286; ++N) S[N] = 0;
-                    for (var N = 0; N < 30; ++N) C[N] = 0;
-                }
-                var P = 2, F = 0, I = m, L = A - j & 32767;
-                if (M > 2 && k == b(u - L)) for (var ee = Math.min(p, M) - 1, te = Math.min(32767, u), R = Math.min(258, M); L <= te && --I && A != j; ) {
-                    if (e[u + P] == e[u + P - L]) {
-                        for (var z = 0; z < R && e[u + z] == e[u + z - L]; ++z) ;
-                        if (z > P) {
-                            if (P = z, F = L, z > ee) break;
-                            for (var B = Math.min(L, z - 2), V = 0, N = 0; N < B; ++N) {
-                                var ne = u - L + N + 32768 & 32767, H = ne - g[ne] + 32768 & 32767;
-                                H > V && (V = H, j = ne);
-                            }
-                        }
-                    }
-                    A = j, j = g[A], L += A - j + 32768 & 32767;
-                }
-                if (F) {
-                    x[E++] = 268435456 | Vm[P] << 18 | Wm[F];
-                    var re = Vm[P] & 31, ie = Wm[F] & 31;
-                    T += Fm[re] + Im[ie], ++S[257 + re], ++C[ie], D = u + P, ++w;
-                } else x[E++] = e[u], ++S[e[u]];
-            }
-        }
-        l = gh(e, c, a, x, S, C, T, E, O, u - O, l), !a && l & 7 && (l = hh(c, l + 1, vh));
-    }
-    return ah(s, 0, r + ih(l) + i);
-}, bh = function() {
-    for (var e = new Int32Array(256), t = 0; t < 256; ++t) {
-        for (var n = t, r = 9; --r; ) n = (n & 1 && -306674912) ^ n >>> 1;
-        e[t] = n;
-    }
-    return e;
-}(), xh = function() {
-    var e = -1;
-    return {
-        p: function(t) {
-            for (var n = e, r = 0; r < t.length; ++r) n = bh[n & 255 ^ t[r]] ^ n >>> 8;
-            e = n;
-        },
-        d: function() {
-            return ~e;
-        }
-    };
-}, Sh = function(e, t, n, r, i) {
-    return yh(e, t.level == null ? 6 : t.level, t.mem == null ? Math.ceil(Math.max(8, Math.min(13, Math.log(e.length))) * 1.5) : 12 + t.mem, n, r, !i);
-}, Ch = function(e, t) {
-    var n = {};
-    for (var r in e) n[r] = e[r];
-    for (var r in t) n[r] = t[r];
-    return n;
-}, wh = function(e, t) {
-    return e[t] | e[t + 1] << 8;
-}, Th = function(e, t) {
-    return (e[t] | e[t + 1] << 8 | e[t + 2] << 16 | e[t + 3] << 24) >>> 0;
-}, Eh = function(e, t) {
-    return Th(e, t) + Th(e, t + 4) * 4294967296;
-}, Dh = function(e, t, n) {
-    for (;n; ++t) e[t] = n, n >>>= 8;
-};
-
-function Oh(e, t) {
-    return Sh(e, t || {}, 0, 0);
-}
-
-function kh(e, t) {
-    return ch(e, t);
-}
-
-var Ah = function(e, t, n, r) {
-    for (var i in e) {
-        var a = e[i], o = t + i, s = r;
-        Array.isArray(a) && (s = Ch(r, a[1]), a = a[0]), a instanceof Mm ? n[o] = [ a, s ] : (n[o += `/`] = [ new Mm(0), s ],
-        Ah(a, o, n, r));
-    }
-}, jh = typeof TextEncoder < `u` && new TextEncoder, Mh = typeof TextDecoder < `u` && new TextDecoder;
-
-try {
-    Mh.decode(vh, {
-        stream: !0
-    });
-} catch {}
-
-var Nh = function(e) {
-    for (var t = ``, n = 0; ;) {
-        var r = e[n++], i = (r > 127) + (r > 223) + (r > 239);
-        if (n + i > e.length) return [ t, ah(e, n - 1) ];
-        i ? i == 3 ? (r = ((r & 15) << 18 | (e[n++] & 63) << 12 | (e[n++] & 63) << 6 | e[n++] & 63) - 65536,
-        t += String.fromCharCode(55296 | r >> 10, 56320 | r & 1023)) : i & 1 ? t += String.fromCharCode((r & 31) << 6 | e[n++] & 63) : t += String.fromCharCode((r & 15) << 12 | (e[n++] & 63) << 6 | e[n++] & 63) : t += String.fromCharCode(r);
-    }
-};
-
-function Ph(e, t) {
-    if (t) {
-        for (var n = new Mm(e.length), r = 0; r < e.length; ++r) n[r] = e.charCodeAt(r);
-        return n;
-    }
-    if (jh) return jh.encode(e);
-    for (var i = e.length, a = new Mm(e.length + (e.length >> 1)), o = 0, s = function(e) {
-        a[o++] = e;
-    }, r = 0; r < i; ++r) {
-        if (o + 5 > a.length) {
-            var c = new Mm(o + 8 + (i - r << 1));
-            c.set(a), a = c;
-        }
-        var l = e.charCodeAt(r);
-        l < 128 || t ? s(l) : l < 2048 ? (s(192 | l >> 6), s(128 | l & 63)) : l > 55295 && l < 57344 ? (l = 65536 + (l & 1047552) | e.charCodeAt(++r) & 1023,
-        s(240 | l >> 18), s(128 | l >> 12 & 63), s(128 | l >> 6 & 63), s(128 | l & 63)) : (s(224 | l >> 12),
-        s(128 | l >> 6 & 63), s(128 | l & 63));
-    }
-    return ah(a, 0, o);
-}
-
-function Fh(e, t) {
-    if (t) {
-        for (var n = ``, r = 0; r < e.length; r += 16384) n += String.fromCharCode.apply(null, e.subarray(r, r + 16384));
-        return n;
-    } else if (Mh) return Mh.decode(e); else {
-        var i = Nh(e), a = i[0];
-        return i[1].length && sh(8), a;
-    }
-}
-
-var Ih = function(e, t) {
-    return t + 30 + wh(e, t + 26) + wh(e, t + 28);
-}, Lh = function(e, t, n) {
-    var r = wh(e, t + 28), i = Fh(e.subarray(t + 46, t + 46 + r), !(wh(e, t + 8) & 2048)), a = t + 46 + r, o = Th(e, t + 20), s = n && o == 4294967295 ? Rh(e, a) : [ o, Th(e, t + 24), Th(e, t + 42) ], c = s[0], l = s[1], u = s[2];
-    return [ wh(e, t + 10), c, l, i, a + wh(e, t + 30) + wh(e, t + 32), u ];
-}, Rh = function(e, t) {
-    for (;wh(e, t) != 1; t += 4 + wh(e, t + 2)) ;
-    return [ Eh(e, t + 12), Eh(e, t + 4), Eh(e, t + 20) ];
-}, zh = function(e) {
-    var t = 0;
-    if (e) for (var n in e) {
-        var r = e[n].length;
-        r > 65535 && sh(9), t += r + 4;
-    }
-    return t;
-}, Bh = function(e, t, n, r, i, a, o, s) {
-    var c = r.length, l = n.extra, u = s && s.length, d = zh(l);
-    Dh(e, t, o == null ? 67324752 : 33639248), t += 4, o != null && (e[t++] = 20, e[t++] = n.os),
-    e[t] = 20, t += 2, e[t++] = n.flag << 1 | (a < 0 && 8), e[t++] = i && 8, e[t++] = n.compression & 255,
-    e[t++] = n.compression >> 8;
-    var f = new Date(n.mtime == null ? Date.now() : n.mtime), p = f.getFullYear() - 1980;
-    if ((p < 0 || p > 119) && sh(10), Dh(e, t, p << 25 | f.getMonth() + 1 << 21 | f.getDate() << 16 | f.getHours() << 11 | f.getMinutes() << 5 | f.getSeconds() >>> 1),
-    t += 4, a != -1 && (Dh(e, t, n.crc), Dh(e, t + 4, a < 0 ? -a - 2 : a), Dh(e, t + 8, n.size)),
-    Dh(e, t + 12, c), Dh(e, t + 14, d), t += 16, o != null && (Dh(e, t, u), Dh(e, t + 6, n.attrs),
-    Dh(e, t + 10, o), t += 14), e.set(r, t), t += c, d) for (var m in l) {
-        var h = l[m], g = h.length;
-        Dh(e, t, +m), Dh(e, t + 2, g), e.set(h, t + 4), t += 4 + g;
-    }
-    return u && (e.set(s, t), t += u), t;
-}, Vh = function(e, t, n, r, i) {
-    Dh(e, t, 101010256), Dh(e, t + 8, n), Dh(e, t + 10, n), Dh(e, t + 12, r), Dh(e, t + 16, i);
-};
-
-function Hh(e, t) {
-    t ||= {};
-    var n = {}, r = [];
-    Ah(e, ``, n, t);
-    var i = 0, a = 0;
-    for (var o in n) {
-        var s = n[o], c = s[0], l = s[1], u = l.level == 0 ? 0 : 8, d = Ph(o), f = d.length, p = l.comment, m = p && Ph(p), h = m && m.length, g = zh(l.extra);
-        f > 65535 && sh(11);
-        var _ = u ? Oh(c, l) : c, v = _.length, y = xh();
-        y.p(c), r.push(Ch(l, {
-            size: c.length,
-            crc: y.d(),
-            c: _,
-            f: d,
-            m: m,
-            u: f != o.length || m && p.length != h,
-            o: i,
-            compression: u
-        })), i += 30 + f + g + v, a += 76 + 2 * (f + g) + (h || 0) + v;
-    }
-    for (var b = new Mm(a + 22), x = i, S = a - i, C = 0; C < r.length; ++C) {
-        var d = r[C];
-        Bh(b, d.o, d, d.f, d.u, d.c.length);
-        var w = 30 + d.f.length + zh(d.extra);
-        b.set(d.c, d.o + w), Bh(b, i, d, d.f, d.u, d.c.length, d.o, d.m), i += 16 + w + (d.m ? d.m.length : 0);
-    }
-    return Vh(b, i, r.length, S, x), b;
-}
-
-function Uh(e, t) {
-    for (var n = {}, r = e.length - 22; Th(e, r) != 101010256; --r) (!r || e.length - r > 65558) && sh(13);
-    var i = wh(e, r + 8);
-    if (!i) return {};
-    var a = Th(e, r + 16), o = a == 4294967295 || i == 65535;
-    if (o) {
-        var s = Th(e, r - 12);
-        o = Th(e, s) == 101075792, o && (i = Th(e, s + 32), a = Th(e, s + 48));
-    }
-    for (var c = t && t.filter, l = 0; l < i; ++l) {
-        var u = Lh(e, a, o), d = u[0], f = u[1], p = u[2], m = u[3], h = u[4], g = u[5], _ = Ih(e, g);
-        a = h, (!c || c({
-            name: m,
-            size: f,
-            originalSize: p,
-            compression: d
-        })) && (d ? d == 8 ? n[m] = kh(e.subarray(_, _ + f), new Mm(p)) : sh(14, `unknown compression type ` + d) : n[m] = ah(e, _, _ + f));
-    }
-    return n;
-}
-
 var Wh = e => typeof e == `number` && Number.isFinite(e) ? e : null, Gh = /^[A-Z]\d{2}$/, Kh = /^[A-Z]\d{2}[A-Z]$/;
 
 function qh(e) {
@@ -504,18 +36,27 @@ function Yh(e) {
     return e?.textContent ?? ``;
 }
 
-async function Xh(e) {
-    let t = Uh(new Uint8Array(await e.arrayBuffer())), n = e => t[e] ? Fh(t[e]) : ``, r = n(`xl/sharedStrings.xml`) ? Jh(n(`xl/sharedStrings.xml`)) : null, i = r ? [ ...r.getElementsByTagName(`si`) ].map(e => Yh(e)) : [], a = Jh(n(`xl/workbook.xml`)), o = Jh(n(`xl/_rels/workbook.xml.rels`)), s = new Map([ ...o.getElementsByTagName(`Relationship`) ].map(e => [ e.getAttribute(`Id`) ?? ``, e.getAttribute(`Target`) ?? `` ])), c = {};
+async function Xh(e, patentOnly=false) {
+    if(e.size>50000000)throw Error('50MB 이내의 파일을 선택하세요.');
+    let size=0;
+    let t = Uh(new Uint8Array(await e.arrayBuffer()),{filter:f=>{
+        if(!/^xl\/(workbook\.xml|_rels\/workbook\.xml\.rels|sharedStrings\.xml|worksheets\/sheet\d+\.xml)$/.test(f.name))return false;
+        if((size+=f.originalSize)>150000000)throw Error('평가에 필요한 시트만 저장해 주세요.');
+        return true;}}), n = e => t[e] ? Fh(t[e]) : ``, r = n(`xl/sharedStrings.xml`) ? Jh(n(`xl/sharedStrings.xml`)) : null, i = r ? [ ...r.getElementsByTagName(`si`) ].map(e => Yh(e)) : [], a = Jh(n(`xl/workbook.xml`)), o = Jh(n(`xl/_rels/workbook.xml.rels`)), s = new Map([ ...o.getElementsByTagName(`Relationship`) ].map(e => [ e.getAttribute(`Id`) ?? ``, e.getAttribute(`Target`) ?? `` ])), c = Object.create(null);
+    const sheetsToImport=new Set([...a.getElementsByTagName('sheet')].map(sh=>sh.getAttribute('name')).filter(name=>['특허리스트','전체특허'].includes(name)));
     for (let e of [ ...a.getElementsByTagName(`sheet`) ]) {
         let t = e.getAttribute(`name`) ?? `Sheet`, r = e.getAttribute(`r:id`) ?? e.getAttributeNS(`http://schemas.openxmlformats.org/officeDocument/2006/relationships`, `id`) ?? ``, a = s.get(r);
         if (!a) continue;
+        if (patentOnly && sheetsToImport.size && !sheetsToImport.has(t)) continue;
         let o = Jh(n(a.startsWith(`/`) ? a.slice(1) : `xl/${a.replace(/^\.\//, ``)}`)), l = [];
         for (let e of [ ...o.getElementsByTagName(`c`) ]) {
             let t = e.getAttribute(`r`) ?? `A1`, n = Math.max(0, Number(t.match(/\d+/)?.[0] ?? `1`) - 1), r = qh(t);
+            if(!e.getElementsByTagName('v').length&&!e.getElementsByTagName('t').length)continue;
+            if(patentOnly&&(n>=50000||r>=300))throw Error('특허 목록의 행 또는 열이 너무 큽니다. 특허 데이터만 복사해 붙여넣어 주세요.');
             for (;l.length <= n; ) l.push([]);
             for (;l[n].length <= r; ) l[n].push(null);
             let a = e.getAttribute(`t`), o = Yh(e.getElementsByTagName(`v`)[0] ?? e.getElementsByTagName(`t`)[0] ?? null);
-            l[n][r] = a === `s` ? i[Number(o)] ?? `` : a === `inlineStr` || a === `str` ? o : a === `b` ? o === `1` : o === `` ? null : Number.isFinite(Number(o)) ? Number(o) : o;
+            l[n][r] = a==="e"?null:a === `s` ? i[Number(o)] ?? `` : a === `inlineStr` || a === `str` ? o : a === `b` ? o === `1` : o === `` ? null : Number.isFinite(Number(o)) ? Number(o) : o;
         }
         c[t] = l;
     }
@@ -655,8 +196,8 @@ var ng = {
         label: `대체가능성`,
         key: `substitutability`
     }, {
-        label: `침해성`,
-        key: `infringement`
+        label: `활용성`,
+        key: `utility`
     }, {
         label: `파급성`,
         key: `rippleEffect`
@@ -1257,7 +798,17 @@ function wg({bank: e, companyForm: t, industry: n, evaluationDate: r, companyFin
         kisti: null,
         kipa: null
     });
+    const [firstSale,setFirstSale]=C.useState(''),[postYears,setPostYears]=C.useState(0),[postCosts,setPostCosts]=C.useState([]);
+    const [lifeRule,setLifeRule]=C.useState('general'),[checked,setChecked]=C.useState({}),[pendingOnly,setPending]=C.useState(false),[shortTable,setShort]=C.useState(false);
+    const investment=isMethod1&&lifeRule==='investment',activeGroups=investment?MvInvestment.groups:isMethod1?method1RatingGroups:lifeRule==='legacy'?og.map(g=>({...g,rows:g.rows.map(r=>r.key==='utility'?{key:'infringement',label:'침해성'}:r)})):og;
+    const lifeRows=investment?MvInvestment.life:sg,adjustRows=investment?MvInvestment.adjustment:method1AdjustmentRows,riskRows=investment?MvInvestment.risk:lg;
+    const lifeKeys=lifeRows.map(x=>x.key),profile=investment?'투자연계형':lifeRule==='legacy'?'기존 웹':'일반형';
+    const checkedKey=k=>valuationMethod+':'+lifeRule+':'+k;
+    const manualKeys=activeGroups.flatMap(g=>g.rows.map(r=>r.key)).filter(k=>!['profitability','investAC31'].includes(k));
+    const pending=manualKeys.filter(k=>!checked[checkedKey(k)]).length;
+    if(investment)for(const [key,v] of Object.entries(MvInvestment.defaults))Je[key]??=v;
     Sm(mm, {
+        lifeRule,checked,firstSale,postYears,postCosts,
         valuationMethod,
         lifeModel,
         salesGrowthTrendManuallyAdjusted,
@@ -1320,6 +871,8 @@ function wg({bank: e, companyForm: t, industry: n, evaluationDate: r, companyFin
         stabilityReason: wt,
         protectionReason: Et
     }, e => {
+        setFirstSale(typeof e.firstSale==='string'?e.firstSale:''),setPostYears(Math.max(0,Math.min(30,Math.floor(+e.postYears||0)))),setPostCosts(Array.isArray(e.postCosts)?e.postCosts:[]),
+        setLifeRule(['investment','general'].includes(e.lifeRule)?e.lifeRule:'legacy'),setChecked(e.checked||{}),setPending(false),
         setDcfPlannedNotice(!1), setValuationMethod(e.valuationMethod === `royaltyDeduction1` ? `royaltyDeduction1` : `royaltyDeduction2`),
         (e.lifeModel === `model1` || e.lifeModel === `model2`) && setLifeModel(e.lifeModel),
         typeof e.salesGrowthTrendManuallyAdjusted == `boolean` && setSalesGrowthTrendManuallyAdjusted(e.salesGrowthTrendManuallyAdjusted),
@@ -1339,7 +892,7 @@ function wg({bank: e, companyForm: t, industry: n, evaluationDate: r, companyFin
             ...ag,
             ...e.ratings
         }),
-        typeof e.method1PreparationYears == `number` && setMethod1PreparationYears(Math.max(0, e.method1PreparationYears)),
+        typeof e.method1PreparationYears == `number` && setMethod1PreparationYears(Math.min(30,Math.max(0,Math.floor(e.method1PreparationYears)))),
         typeof e.method1PreparationMonths == `number` && setMethod1PreparationMonths(Math.min(11, Math.max(0, e.method1PreparationMonths))),
         (typeof e.method1AnnualCost == `number` || typeof e.method1AnnualCost == `string`) && setMethod1AnnualCost(e.method1AnnualCost),
         Array.isArray(e.method1Investments) && setMethod1Investments(e.method1Investments),
@@ -1374,9 +927,8 @@ function wg({bank: e, companyForm: t, industry: n, evaluationDate: r, companyFin
             queueMicrotask(() => Me(t));
         } catch {}
     }, []);
-    (0, C.useEffect)(() => {
-        window.localStorage.setItem(`ip-valuation-current-method`, valuationMethod);
-    }, [ valuationMethod ]);
+
+    C.useEffect(()=>{window.localStorage.setItem("ip-valuation-current-method",valuationMethod);},[valuationMethod]);
     let It = [ ...o ].sort((e, t) => e.year - t.year).at(-1)?.year;
     (0, C.useEffect)(() => {
         It && !L && I(It);
@@ -1446,10 +998,26 @@ function wg({bank: e, companyForm: t, industry: n, evaluationDate: r, companyFin
         return t + r.quantity * r.unitPrice / 1e3;
     }, 0)), hn = new Map(pn.map((e, t) => [ e, mn[t] ?? 0 ])), gn = [ ...new Set([ ...Array.from({
         length: Math.max(1, Math.min(fn, on - an))
-    }, (e, t) => an + t + 1), Math.min(on, an + fn) ]) ].sort((e, t) => e - t), _n = gn.includes(Ce) ? Ce : gn.at(-1) ?? Math.min(on, an + 1), vn = H === `market` ? tn : Rt, yn = Zt * se / 100 + vn * (100 - se) / 100, bn = mn[0] ?? 0, xn = Bt === `ratio` ? Xp(Wt?.totalRevenue ?? 0, Gt, yn) : Kt * (1 + yn / 100), Sn = S === `share` ? un : S === `plan` ? bn : S === `growth` ? xn : Kt, Cn = sg.reduce((e, t) => e + Je[t.key] * (t.weight ?? 1), 0), wn = Cn / 205 * 100, method1LifeScore = method1LifeKeys.reduce((e, t) => e + Je[t] - 3, 0), Tn = cg.reduce((e, t) => e + Je[t.key], 0), method1AdjustmentScore = method1AdjustmentRows.reduce((e, t) => e + Je[t.key] - 3, 0), method1AdjustmentCoefficient = 1 + method1AdjustmentScore / 30, En = lg.reduce((e, t) => e + Je[t.key], 0), Dn = je.businessRiskPremium[String(Math.min(50, Math.max(20, En)))] ?? 0, On = Re.map(e => Am(At.tct, e)).filter(e => !!e), kn = e => {
+    }, (e, t) => an + t + 1), Math.min(on, an + fn) ]) ].sort((e, t) => e - t), _n = gn.includes(Ce) ? Ce : gn.at(-1) ?? Math.min(on, an + 1), vn = H === `market` ? tn : Rt, yn = Zt * se / 100 + vn * (100 - se) / 100, bn = mn[0] ?? 0, xn = Bt === `ratio` ? Xp(Wt?.totalRevenue ?? 0, Gt, yn) : Kt * (1 + yn / 100), Sn = S === `share` ? un : S === `plan` ? bn : S === `growth` ? xn : Kt, Cn = sg.reduce((e, t) => e + Je[t.key] * (t.weight ?? 1), 0), wn = Cn / 205 * 100, method1LifeScore = lifeKeys.reduce((e, t) => e + Je[t] - 3, 0), Tn = cg.reduce((e, t) => e + Je[t.key], 0), En = riskRows.reduce((e, t) => e + Je[t.key], 0), Dn = je.businessRiskPremium[String(Math.min(50, Math.max(20, En)))] ?? 0, On = Re.map(e => Am(At.tct, e)).filter(e => !!e), kn = e => {
         let t = On.map(t => t[e]).filter(e => typeof e == `number`);
         return t.length ? t.reduce((e, t) => e + t, 0) / t.length : 0;
-    }, An = kn(`q1`), jn = kn(`median`), Mn = kn(`q3`), Nn = Math.max(0, lifeModel === `model1` ? method1LifeScore < 0 ? An + (jn - An) * method1LifeScore / 20 : jn + (Mn - jn) * method1LifeScore / 20 : wn >= 60 ? jn + (Mn - jn) * (wn - 60) / 40 : An + (jn - An) * (wn - 20) / 40), Pn = He === `floor` ? Math.floor(Nn) : He === `round` ? Math.round(Nn) : Nn, Fn = Wp(r, g), In = Fn?.years ?? null, preparationTotalMonths = method1PreparationYears * 12 + method1PreparationMonths, preparationDurationYears = preparationTotalMonths / 12, preparationInvestmentPeriods = Math.ceil(preparationDurationYears), commercializationStart = addCalendarMonths(nn, preparationTotalMonths), Ln = Math.floor(Pn), Rn = Math.max(0, (Pn - Ln) * 365), economicEndFromCommercialization = Rn > 1e-4 ? hg(gg(commercializationStart, Ln), Math.max(1, Math.round(Rn)) - 1) : hg(gg(commercializationStart, Ln), -1), legalExpirationDate = Fn ? pg(Fn.expirationDate) : null, Bn = legalExpirationDate !== null && legalExpirationDate.getTime() < economicEndFromCommercialization.getTime(), finalValuationEnd = Bn ? legalExpirationDate : economicEndFromCommercialization, Vn = finalValuationEnd.getTime() < commercializationStart.getTime() ? 0 : vg(commercializationStart, finalValuationEnd) / 365, valuationPeriodYears = finalValuationEnd.getTime() < nn.getTime() ? 0 : vg(nn, finalValuationEnd) / 365, cashFlowPeriodCount = countCalendarYearPeriods(nn, finalValuationEnd), Hn = Math.max(2, cashFlowPeriodCount), Un = bg(ke, Hn, rn), Wn = (e, t) => e.preset === `weighted` ? yn : e.preset === `market` ? tn : e.preset === `industry` ? Rt : e.preset === `previous` ? t : e.preset === `half` ? t / 2 : e.preset === `third` ? t / 3 : e.preset === `quarter` ? t / 4 : e.preset === `direct` ? e.directRate : 0, Gn = Un.reduce((e, t, n) => {
+    }, An = kn(`q1`), jn = kn(`median`), Mn = kn(`q3`), Nn = Math.max(0, lifeModel === `model1` ? globalThis.MyeongValuationMethods.lifeByRule(An, jn, Mn, method1LifeScore, lifeRule) : wn >= 60 ? jn + (Mn - jn) * (wn - 60) / 40 : An + (jn - An) * (wn - 20) / 40), Pn = He === `floor` ? Math.floor(Nn) : He === `round` ? Math.round(Nn) : Nn, Fn = Wp(r, g), In = Fn?.years ?? null, sheetMode=lifeRule!=='legacy',explicitStart=sheetMode&&isMethod1&&/^\d{4}-\d{2}-\d{2}$/.test(firstSale),
+        preparationTotalMonths=method1PreparationYears*12+method1PreparationMonths,
+        requestedStart=explicitStart?pg(firstSale):addCalendarMonths(nn,preparationTotalMonths),
+        invalidStart=explicitStart&&(requestedStart>MvCalendar.shift(nn,360)||mg(requestedStart)!==firstSale),
+        commercializationStart=invalidStart||requestedStart<nn?nn:requestedStart,
+        preparation=MvCalendar.span(nn,commercializationStart),
+        postCommercial=isMethod1&&sheetMode&&+commercializationStart===+nn,
+        activeCosts=postCommercial?postCosts:method1Investments,
+        preparationDurationYears=postCommercial?postYears:explicitStart?preparation.fraction:preparationTotalMonths/12,
+        preparationInvestmentPeriods=Math.ceil(preparationDurationYears),
+        Ln=Math.floor(Pn),Rn=Math.max(0,(Pn-Ln)*365),
+        economicEndFromCommercialization=sheetMode&&isMethod1?hg(MvCalendar.shift(commercializationStart,Math.round(Pn*12)),-1):Rn>1e-4?hg(gg(commercializationStart,Ln),Math.max(1,Math.round(Rn))-1):hg(gg(commercializationStart,Ln),-1),
+        legalExpirationDate = Fn ? pg(Fn.expirationDate) : null, Bn = legalExpirationDate !== null && legalExpirationDate.getTime() < economicEndFromCommercialization.getTime(), finalValuationEnd = Bn ? legalExpirationDate : economicEndFromCommercialization, periodSpan=MvCalendar.span(commercializationStart,hg(finalValuationEnd,1)),
+        Vn=sheetMode?(isMethod1?periodSpan.years+periodSpan.months/12+periodSpan.days/(12*vg(MvCalendar.shift(commercializationStart,periodSpan.years*12+periodSpan.months),hg(MvCalendar.shift(commercializationStart,periodSpan.years*12+periodSpan.months+1),-1))):Bn?periodSpan.fraction:Pn):Math.max(0,vg(commercializationStart,finalValuationEnd)/365), automaticLifeGrade = investment ? (Je.investAC31=MvInvestment.lifeGrade(Vn)) : null,
+        method1AdjustmentScore = adjustRows.reduce((e, t) => e + Je[t.key] - 3, 0), method1AdjustmentCoefficient = 1 + method1AdjustmentScore / (investment?40:30),
+        valuationPeriodYears = finalValuationEnd.getTime() < nn.getTime() ? 0 : vg(nn, finalValuationEnd) / 365, sheetPeriods=sheetMode?MvCalendar.periods(nn,finalValuationEnd):[],
+        cashFlowPeriodCount = sheetMode?sheetPeriods.length:countCalendarYearPeriods(nn, finalValuationEnd), Hn = Math.max(2, cashFlowPeriodCount), Un = bg(ke, Hn, rn), Wn = (e, t) => e.preset === `weighted` ? yn : e.preset === `market` ? tn : e.preset === `industry` ? Rt : e.preset === `previous` ? t : e.preset === `half` ? t / 2 : e.preset === `third` ? t / 3 : e.preset === `quarter` ? t / 4 : e.preset === `direct` ? e.directRate : 0, Gn = Un.reduce((e, t, n) => {
         let r = rn + n, i = e.at(-1)?.rate ?? yn, a = ke.slice(0, n).filter(e => e.stage === `decline`).length, o = e.filter(e => e.stage === `maturity` && Math.abs(e.rate) > 1e-6).map(e => Math.abs(e.rate)).reverse(), s = -(o[a] ?? o.at(-1) ?? Math.abs(yn / 3)), c = S === `plan` && r < an, l = S === `plan` && r >= an && r < _n ? hn.get(r) ?? 0 : null, u = c ? 0 : l === null ? S === `plan` ? yn : t.stage === `decline` && t.preset === `lifecycle` ? s : t.stage === `maturity` && t.preset === `lifecycle` ? 0 : Wn(t, i) : n > 0 && e[n - 1].beforeProration > 0 ? (l / e[n - 1].beforeProration - 1) * 100 : 0, d = c ? `pre-revenue` : l === null ? S === `plan` ? `weighted` : t.stage === `decline` && t.preset === `lifecycle` ? `lifecycle-decline` : t.stage === `maturity` && t.preset === `lifecycle` ? `lifecycle-maturity` : t.preset : `sales-plan`, f = n === 0 ? Sn : e[n - 1].beforeProration, p = c ? 0 : l === null ? n === 0 ? Sn : f * (1 + u / 100) : l, m = p * (t.partialRatio ?? 1);
         return e.push({
             ...t,
@@ -1459,15 +1027,16 @@ function wg({bank: e, companyForm: t, industry: n, evaluationDate: r, companyFin
             amount: Math.round(m),
             rateBasis: d
         }), e;
-    }, []), Kn = km(jt.royalty, n.code), qn = Ze === `average` ? Kn?.average : Kn?.median, Jn = $e ?? qn ?? 0, Yn = Kn?.q1 ?? Jn, Xn = Kn?.median ?? Jn, Zn = Kn?.q3 ?? Jn, Qn = Tn <= 30 ? Yn + (Xn - Yn) * Math.max(0, Tn - 10) / 20 : Xn + (Zn - Xn) * Math.min(20, Tn - 30) / 20, $n = Jn ? Qn / Jn : 0, method1AssetInputProvided = method1IndustryAssetIncrease !== `` && Number.isFinite(Number(method1IndustryAssetIncrease)), method1ResearchInputProvided = method1IndustryResearchDevelopment !== `` && Number.isFinite(Number(method1IndustryResearchDevelopment)), method1AutomaticBenchmarkReady = method1PioneeringSource === `starvalue-ecos` ? starvalueAutoAssetIncrease !== null && ecosAutoResearchDevelopment !== null : method1PioneeringSource === `starvalue-cretop` ? method1CretopAutoAssetIncrease !== null && method1CretopMetadataReady && !!method1CretopCalculation : true, method1InvestmentInputsReady = preparationTotalMonths === 0 || method1Investments.length >= preparationInvestmentPeriods && method1Investments.slice(0, preparationInvestmentPeriods).every(e => e !== `` && Number.isFinite(Number(e)) && Number(e) >= 0), method1CostTotal = preparationTotalMonths === 0 ? 0 : method1InvestmentInputsReady ? method1Investments.slice(0, preparationInvestmentPeriods).reduce((e, t) => e + Number(t), 0) : NaN, method1BenchmarkTotal = (Number(method1IndustryAssetIncrease) + Number(method1IndustryResearchDevelopment)) * preparationDurationYears, method1PioneeringInputsReady = preparationTotalMonths === 0 || method1AutomaticBenchmarkReady && method1InvestmentInputsReady && method1AssetInputProvided && method1ResearchInputProvided && method1BenchmarkTotal > 0, method1PioneeringRatio = preparationTotalMonths === 0 ? 0 : method1PioneeringInputsReady ? method1CostTotal / method1BenchmarkTotal : NaN, method1PioneeringRecommended = !method1PioneeringInputsReady ? null : preparationTotalMonths === 0 || method1PioneeringRatio < .5 ? 100 : method1PioneeringRatio <= 1 ? 75 : 50, method1PioneeringOverrideValid = method1PioneeringOverride === null || Number.isFinite(method1PioneeringOverride) && method1PioneeringOverride >= 50 && method1PioneeringOverride <= 100, method1PioneeringRate = method1PioneeringInputsReady && method1PioneeringOverrideValid ? method1PioneeringOverride ?? method1PioneeringRecommended : null, method1CalculationReady = !isMethod1 || method1PioneeringInputsReady && method1PioneeringOverrideValid, er = isMethod1 ? method1CalculationReady ? Jn * method1AdjustmentCoefficient * tt / 100 * method1PioneeringRate / 100 : NaN : Qn * tt / 100, tr = rt.reduce((e, t) => e + t.weight * t.patentShare / 100, 0), nr = rt.reduce((e, t) => e + t.weight, 0), rr = oi.map(im), ir = Math.min(lt, rr.length), ar = ir ? rr.slice(0, ir).reduce((e, t) => e + t, 0) / ir : 0, or = km(Mt.discount, n.code), sr = Dm(m), cr = or?.equityRatio ?? 0, lr = st === `company` && ir > 0 ? ar : st === `direct` ? G : cr, ur = or?.costOfEquity[sr] ?? 0, dr = ur + Dn, fr = or?.costOfDebt[sr] ?? 0, pr = new Date(Date.UTC(rn, 11, 31)), mr = hg(gg(nn, 1), -1), hr = vg(nn, pr), gr = new Date(Date.UTC(rn + 1, 0, 1)), _r = vg(gr, mr), vr = mg(mr), periodCount = cashFlowPeriodCount, periodStarts = Array.from({ length: periodCount }, (e, t) => gg(nn, t)), xr = periodStarts.map((e, t) => {
-        let n = hg(gg(nn, t + 1), -1);
+    }, []), Kn = km(jt.royalty, n.code), qn = Ze === `average` ? Kn?.average : Kn?.median, Jn = $e ?? qn ?? 0, Yn = Kn?.q1 ?? Jn, Xn = Kn?.median ?? Jn, Zn = Kn?.q3 ?? Jn, Qn = Tn <= 30 ? Yn + (Xn - Yn) * Math.max(0, Tn - 10) / 20 : Xn + (Zn - Xn) * Math.min(20, Tn - 30) / 20, $n = Jn ? Qn / Jn : 0, method1AssetInputProvided = method1IndustryAssetIncrease !== `` && Number.isFinite(Number(method1IndustryAssetIncrease)), method1ResearchInputProvided = method1IndustryResearchDevelopment !== `` && Number.isFinite(Number(method1IndustryResearchDevelopment)), method1AutomaticBenchmarkReady = method1PioneeringSource === `starvalue-ecos` ? starvalueAutoAssetIncrease !== null && ecosAutoResearchDevelopment !== null : method1PioneeringSource === `starvalue-cretop` ? method1CretopAutoAssetIncrease !== null && method1CretopMetadataReady && !!method1CretopCalculation : true, method1InvestmentInputsReady = preparationDurationYears === 0 || activeCosts.length >= preparationInvestmentPeriods && activeCosts.slice(0, preparationInvestmentPeriods).every(e => e !== `` && Number.isFinite(Number(e)) && Number(e) >= 0), method1CostTotal = preparationDurationYears === 0 ? 0 : method1InvestmentInputsReady ? activeCosts.slice(0, preparationInvestmentPeriods).reduce((e, t) => e + Number(t), 0) : NaN, method1BenchmarkTotal = (Number(method1IndustryAssetIncrease) + Number(method1IndustryResearchDevelopment)) * preparationDurationYears, method1PioneeringInputsReady = preparationDurationYears === 0 || method1AutomaticBenchmarkReady && method1InvestmentInputsReady && method1AssetInputProvided && method1ResearchInputProvided && Number(method1IndustryResearchDevelopment)>=0 && method1BenchmarkTotal > 0, method1PioneeringRatio = preparationDurationYears === 0 ? 0 : method1PioneeringInputsReady ? method1CostTotal / method1BenchmarkTotal : NaN, method1PioneeringRecommended = !method1PioneeringInputsReady ? null : preparationDurationYears === 0 || (investment?method1PioneeringRatio<=.5:method1PioneeringRatio<.5) ? 100 : method1PioneeringRatio <= 1 ? 75 : 50, method1PioneeringOverrideValid = method1PioneeringOverride === null || Number.isFinite(method1PioneeringOverride) && method1PioneeringOverride >= 50 && method1PioneeringOverride <= 100, method1PioneeringRate = method1PioneeringInputsReady && method1PioneeringOverrideValid ? method1PioneeringOverride ?? method1PioneeringRecommended : null, method1CalculationReady = !isMethod1 || method1PioneeringInputsReady && method1PioneeringOverrideValid, er = isMethod1 ? method1CalculationReady ? Jn * method1AdjustmentCoefficient * tt / 100 * method1PioneeringRate / 100 : NaN : Qn * tt / 100, tr = rt.reduce((e, t) => e + t.weight * t.patentShare / 100, 0), nr = rt.reduce((e, t) => e + t.weight, 0), rr = oi.map(im), ir = Math.min(lt, rr.length), ar = ir ? rr.slice(0, ir).reduce((e, t) => e + t, 0) / ir : 0, or = km(Mt.discount, n.code), sr = Dm(m), cr = or?.equityRatio ?? 0, lr = st === `company` && ir > 0 ? ar : st === `direct` ? G : cr, ur = or?.costOfEquity[sr] ?? 0, dr = ur + Dn, fr = or?.costOfDebt[sr] ?? 0, pr = new Date(Date.UTC(rn, 11, 31)), mr = hg(gg(nn, 1), -1), hr = vg(nn, pr), gr = new Date(Date.UTC(rn + 1, 0, 1)), _r = vg(gr, mr), vr = mg(mr), periodCount = cashFlowPeriodCount, periodStarts = Array.from({ length: periodCount }, (e, t) => sheetMode?MvCalendar.shift(nn,t*12):gg(nn, t)), xr = periodStarts.map((e, t) => {
+        let n = hg(sheetMode?MvCalendar.shift(nn,(t+1)*12):gg(nn, t + 1), -1);
         return n.getTime() > finalValuationEnd.getTime() ? finalValuationEnd : n;
-    }), yr = periodStarts.map((e, t) => vg(e, xr[t]) / 365), br = periodStarts.map((e, t) => yr[t] < .999 || e.getTime() < commercializationStart.getTime() && xr[t].getTime() >= commercializationStart.getTime()), Sr = mg(xr.at(-1) ?? hg(nn, -1)), Cr = periodStarts.map((e, t) => `${mg(e)}~${mg(xr[t])}`), wr = Math.max(0, preparationTotalMonths + Math.round(Vn * 12)), Tr = `${Math.floor(wr / 12)}년 ${wr % 12}개월`, Er = periodStarts.map((e, t) => xr[t].getTime() < commercializationStart.getTime() ? 0 : Up(mg(e.getTime() < commercializationStart.getTime() ? commercializationStart : e), mg(xr[t]), Gn.map(e => ({
+    }), yr = periodStarts.map((e, t) => vg(e, xr[t]) / 365), br = periodStarts.map((e, t) => yr[t] < .999 || e.getTime() < commercializationStart.getTime() && xr[t].getTime() >= commercializationStart.getTime()), Sr = mg(xr.at(-1) ?? hg(nn, -1)), Cr = periodStarts.map((e, t) => `${mg(e)}~${mg(xr[t])}`), wr = Math.max(0, preparationTotalMonths + Math.round(Vn * 12)), Tr = sheetMode?MvCalendar.span(nn,hg(finalValuationEnd,1)).label:`${Math.floor(wr / 12)}년 ${wr % 12}개월`, Er = periodStarts.map((e, t) => xr[t].getTime() < commercializationStart.getTime() ? 0 : Up(mg(e.getTime() < commercializationStart.getTime() ? commercializationStart : e), mg(xr[t]), Gn.map(e => ({
         year: e.year,
         amount: e.beforeProration
     })))), Dr = gg(nn, Math.max(0, periodStarts.length - 1)), Or = xr.at(-1) ?? Dr, kr = Array.from({
         length: Or.getUTCFullYear() - Dr.getUTCFullYear() + 1
-    }, (e, t) => Dr.getUTCFullYear() + t), Ar = kr.map(e => Gn.find(t => t.year === e)?.beforeProration ?? 0).map(e => Math.round(e).toLocaleString()).join(` · `), jr = Er.map(e => e * er / 100), Mr = jr.map(e => Cg(e, t)), Nr = jr.reduce((e, t) => e + t, 0), Pr = Nr ? Mr.reduce((e, t) => e + t.total, 0) / Nr * 100 : 0, Fr = dr * lr / 100 + fr * (1 - lr / 100) * (1 - Pr / 100), Ir = gt <= 1 ? 2 : vt ? 4 : 3, Lr = mt.map((e, t) => t === 3 ? Ir : e), Rr = Lr.reduce((e, t) => e + t, 0), zr = Rr / 40, Br = Math.min(Lr[0], Lr[1]), Vr = Math.min(Lr[2], Lr[3]), Hr = jr.map((e, t) => Math.max(0, e - Mr[t].total)), Ur = jr.map((e, t) => 1 / (1 + Fr / 100) ** (t + 1)), Wr = Hr.map((e, t) => e * Ur[t]), Gr = Wr.reduce((e, t) => e + t, 0), Kr = isMethod1 ? Gr : Gr * zr, qr = async (e, t) => {
+    }, (e, t) => Dr.getUTCFullYear() + t), Ar = kr.map(e => Gn.find(t => t.year === e)?.beforeProration ?? 0).map(e => Math.round(e).toLocaleString()).join(` · `), jr = Er.map(e => e * er / 100), Mr = jr.map(e => Cg(e, t)), Nr = jr.reduce((e, t) => e + t, 0), Pr = Nr ? Mr.reduce((e, t) => e + t.total, 0) / Nr * 100 : 0, Fr = dr * lr / 100 + fr * (1 - lr / 100) * (1 - Pr / 100), Ir = gt <= 1 ? 2 : vt ? 4 : 3, Lr = mt.map((e, t) => t === 3 ? Ir : e), Rr = Lr.reduce((e, t) => e + t, 0), zr = Rr / 40, Br = Math.min(Lr[0], Lr[1]), Vr = Math.min(Lr[2], Lr[3]), Hr = jr.map((e, t) => Math.max(0, e - Mr[t].total)), discountPeriods=jr.map((_,i)=>!sheetMode?i+1:isMethod1?sheetPeriods[i]:Math.min(i+1,Bn?sheetPeriods[i]:preparation.fraction+Pn)),
+        Ur = jr.map((e, t) => 1 / (1 + Fr / 100) ** discountPeriods[t]), Wr = Hr.map((e, t) => e * Ur[t]), Gr = Wr.reduce((e, t) => e + t, 0), Kr = isMethod1 ? Gr : Gr * zr, qr = async (e, t) => {
         if (t) try {
             let n = await tg(t, e, je.institutions[e]), r = {
                 ...je,
@@ -1490,23 +1059,26 @@ function wg({bank: e, companyForm: t, industry: n, evaluationDate: r, companyFin
     }, Jr = () => {
         Me(Em), window.localStorage.removeItem(`ip-valuation-reference-data-v1`), y(`샘플 엑셀 기준 기본 변수데이터로 복원했습니다.`);
     };
-    let forecastSalesCagr = globalThis.MyeongValuationMethods?.calculateForecastCagr(Er) ?? null, salesGrowthRecommendation = Number.isFinite(forecastSalesCagr) && Number.isFinite(Rt) ? globalThis.MyeongValuationMethods?.recommendSalesGrowthScore({
+    const hasFlows=!!r&&!invalidStart&&Er.length>0&&Er.every(v=>Number.isFinite(v)&&v>=0)&&Vn>0;
+    const ratesReady=Number.isFinite(Fr)&&Fr>=0&&Number.isFinite(tt)&&tt>=0&&tt<=100&&Number.isFinite(Jn)&&Jn>=0&&!!or&&(!!Kn||(isMethod1&&$e!=null));
+    method1CalculationReady=method1CalculationReady&&hasFlows&&ratesReady;
+    let forecastSalesCagr = !hasFlows ? null : globalThis.MyeongValuationMethods?.calculateForecastCagr(Er) ?? null, salesGrowthRecommendation = Number.isFinite(forecastSalesCagr) && Number.isFinite(Rt) ? globalThis.MyeongValuationMethods?.recommendSalesGrowthScore({
         forecastCagr: forecastSalesCagr,
         industryCagr: Rt
     }) ?? null : null;
     (0, C.useEffect)(() => {
-        if (salesGrowthTrendManuallyAdjusted || !salesGrowthRecommendation || Ke.salesGrowthTrend === salesGrowthRecommendation.score) return;
+        if (investment || salesGrowthTrendManuallyAdjusted || !salesGrowthRecommendation || Ke.salesGrowthTrend === salesGrowthRecommendation.score) return;
         qe(e => ({
             ...e,
             salesGrowthTrend: salesGrowthRecommendation.score
         }));
-    }, [ salesGrowthTrendManuallyAdjusted, salesGrowthRecommendation?.score, Ke.salesGrowthTrend ]);
+    }, [ investment, salesGrowthTrendManuallyAdjusted, salesGrowthRecommendation?.score, Ke.salesGrowthTrend ]);
     let method1OverrideReasonReady = method1PioneeringOverride === null || method1PioneeringOverride === method1PioneeringRecommended || method1PioneeringReason.trim().length > 0;
     if (isMethod1) {
         method1CalculationReady = method1CalculationReady && method1OverrideReasonReady;
         if (method1CalculationReady && globalThis.MyeongValuationMethods) {
             let method1PioneeringResult = globalThis.MyeongValuationMethods.calculatePioneeringRate({
-                annualCommercializationCosts: method1Investments,
+                investment, benchmarkYears:preparationDurationYears,annualCommercializationCosts: activeCosts,
                 industryAssetIncrease: method1IndustryAssetIncrease,
                 industryResearchDevelopment: method1IndustryResearchDevelopment,
                 preparationYears: method1PreparationYears,
@@ -1531,7 +1103,7 @@ function wg({bank: e, companyForm: t, industry: n, evaluationDate: r, companyFin
             Pr = Nr ? Mr.reduce((e, t) => e + t.total, 0) / Nr * 100 : 0;
             Fr = dr * lr / 100 + fr * (1 - lr / 100) * (1 - Pr / 100);
             let method1DcfResult = globalThis.MyeongValuationMethods.calculateDiscountedCashFlows({
-                sales: Er,
+                sales: Er,discountPeriods,
                 royaltyRate: er,
                 discountRate: Fr,
                 companyForm: t
@@ -1580,14 +1152,18 @@ function wg({bank: e, companyForm: t, industry: n, evaluationDate: r, companyFin
                 royaltyIncome: jr[t],
                 tax: Mr[t].total,
                 afterTaxRoyalty: Hr[t],
-                presentFactor: Ur[t],
+                presentFactor: Ur[t],discountPeriod:discountPeriods[t],
                 presentValue: Wr[t]
             })) : [],
             economicLife: Vn,
-            economicLifeLabel: Tr,
+            economicLifeLabel: Tr, lifeRule, pending, profile,
+            lifeBasis:profile+' · Q2 '+jn.toFixed(2)+'년, '+(lifeModel==='model2'?'가중평점 '+wn.toFixed(2)+'점':(investment?'Q2 × (1 + 환산점수 ÷ 20)':lifeRule==='legacy'?'기존 웹 분위수':'Q2 기준 분위수 보간')+' · 환산점수 '+method1LifeScore+'점')+'을 적용한 산출 수명은 '+Nn.toFixed(2)+'년이다.',
+            riskTotal:En,riskPremium:Dn,baseEquityCost:ur,equityCost:dr,debtCost:fr,equityShare:lr,equitySource:st,
+            weightedScore:Cn,lifeScore:wn,calculatedLife:Nn,validityTotal:Rr,
+            adjustedRoyalty:isMethod1?null:Qn, adjustmentScore2:isMethod1?null:Tn,
             lifeModel,
-            preparationYears: method1PreparationYears,
-            preparationMonths: method1PreparationMonths,
+            preparationYears: preparation.years,preparationLabel:preparation.label,preparationDays:preparation.days,firstSale:mg(commercializationStart),benchmarkYears:preparationDurationYears,
+            preparationMonths: preparation.months,
             cashFlowPeriodYears: valuationPeriodYears,
             legalLifeApplied: Bn,
             baseRoyalty: Jn,
@@ -1615,17 +1191,17 @@ function wg({bank: e, companyForm: t, industry: n, evaluationDate: r, companyFin
             validityRate: isMethod1 ? null : zr,
             presentValueTotal: method1CalculationReady ? Gr : null,
             finalValue: method1CalculationReady ? Kr : null,
-            ratings: (isMethod1 ? method1RatingGroups : og).map(e => ({
+            ratings: activeGroups.map(e => ({
                 title: e.title,
                 rows: e.rows.map(e => ({
                     label: e.label,
-                    score: Je[e.key],
-                    definition: ug[e.key]
+                    score: Je[e.key],confirmed: e.key==="profitability"||e.key==="investAC31"||!!checked[checkedKey(e.key)],
+                    definition: investment?MvInvestment.definition(e.key):ug[e.key]
                 }))
             }))
         }, i = JSON.stringify(r);
         i !== Ot.current && (Ot.current = i, x(r));
-    }, [ Gn, Vn, Tr, Je, br, Cr, Er, Zt, se, Fr, Sn, er, Kr, Bn, x, Ur, Gr, vn, H, jr, S, Mr, Hr, Wr, tt, zr, yn, Jn, valuationMethod, isMethod1, lifeModel, method1PreparationYears, method1PreparationMonths, valuationPeriodYears, method1AdjustmentCoefficient, method1AdjustmentScore, method1PioneeringRate, method1PioneeringRatio, method1CostTotal, method1BenchmarkTotal, method1PioneeringSource, method1SourceDetail, method1SourceBaseYear, method1SourceSampleCount, method1AppliedLookbackYears, method1IndustryAssetIncrease, method1IndustryResearchDevelopment, method1CretopIndustryCode, method1CretopIndustryName, method1CretopResearchRows, method1CretopCalculation?.average, ecosSourceLabel, method1CalculationReady, method1PioneeringInputsReady, method1InvestmentInputsReady ]);
+    }, [ pending,lifeRule,Gn, Vn, Tr, Je, br, Cr, Er, Zt, se, Fr, Sn, er, Kr, Bn, x, Ur, Gr, vn, H, jr, S, Mr, Hr, Wr, tt, zr, yn, Jn, valuationMethod, isMethod1, lifeModel, method1PreparationYears, method1PreparationMonths, valuationPeriodYears, method1AdjustmentCoefficient, method1AdjustmentScore, method1PioneeringRate, method1PioneeringRatio, method1CostTotal, method1BenchmarkTotal, method1PioneeringSource, method1SourceDetail, method1SourceBaseYear, method1SourceSampleCount, method1AppliedLookbackYears, method1IndustryAssetIncrease, method1IndustryResearchDevelopment, method1CretopIndustryCode, method1CretopIndustryName, method1CretopResearchRows, method1CretopCalculation?.average, ecosSourceLabel, method1CalculationReady, method1PioneeringInputsReady, method1InvestmentInputsReady ]);
     let Yr = (e, t, n, r) => {
         Ee(i => i.map(i => i.id === e ? {
             ...i,
@@ -1676,7 +1252,7 @@ function wg({bank: e, companyForm: t, industry: n, evaluationDate: r, companyFin
         } : e), Ae(n);
     }, ei = (e, t) => {
         ht(n => n.map((n, r) => r === e ? t : n));
-    }, ti = [ Re.length === 0 ? `대표 IPC를 한 개 이상 선택해야 합니다.` : null, He === `round` && !We.trim() ? `경제적 수명 반올림 근거가 필요합니다.` : null, nr === 100 ? null : `${isMethod1 ? `기술의 비중` : `이용률`} 구성기술 비중 합계가 100%가 아닙니다.`, isMethod1 && preparationTotalMonths > 0 && !method1InvestmentInputsReady ? `사업화 준비기간의 구간별 투자금액을 모두 입력해야 합니다.` : null, isMethod1 && preparationTotalMonths > 0 && (!method1AssetInputProvided || !method1ResearchInputProvided || method1BenchmarkTotal <= 0) ? `개척률 산정을 위한 동업종 유·무형자산 증가액과 연구개발비가 필요합니다.` : null, isMethod1 && !method1PioneeringOverrideValid ? `개척률 확정값은 50~100% 범위여야 합니다.` : null, isMethod1 && method1PioneeringOverride !== null && method1PioneeringOverride !== method1PioneeringRecommended && !method1PioneeringReason.trim() ? `개척률 자동추천값 변경 근거가 필요합니다.` : null, st === `direct` && !ft.trim() ? `자기자본비율 직접입력 근거가 필요합니다.` : null, !isMethod1 && bt > Br && !wt.trim() ? `권리안정성 상향근거가 필요합니다.` : null, !isMethod1 && St > Vr && !Et.trim() ? `권리보호강도 상향근거가 필요합니다.` : null, En < 20 || En > 50 ? `사업화위험 평점 합계는 20~50점 범위여야 합니다.` : null ].filter(Boolean);
+    }, ti = [ !hasFlows ? "산정 보류 · 대표 IPC와 수명, 일할 후 매출을 확인하세요." : null, !ratesReady ? "산정 보류 · 업종별 할인율과 로열티율 및 이용률을 확인하세요." : null, Re.length === 0 ? `대표 IPC를 한 개 이상 선택해야 합니다.` : null, He === `round` && !We.trim() ? `경제적 수명 반올림 근거가 필요합니다.` : null, Math.abs(nr-100)<1e-6 ? null : `${isMethod1 ? `기술의 비중` : `이용률`} 구성기술 비중 합계가 100%가 아닙니다.`, isMethod1 && preparationDurationYears > 0 && !method1InvestmentInputsReady ? `사업화 준비기간의 구간별 투자금액을 모두 입력해야 합니다.` : null, isMethod1 && preparationDurationYears > 0 && (!method1AssetInputProvided || !method1ResearchInputProvided || method1BenchmarkTotal <= 0) ? `개척률 산정을 위한 동업종 유·무형자산 증가액과 연구개발비가 필요합니다.` : null, isMethod1 && !method1PioneeringOverrideValid ? `개척률 확정값은 50~100% 범위여야 합니다.` : null, isMethod1 && method1PioneeringOverride !== null && method1PioneeringOverride !== method1PioneeringRecommended && !method1PioneeringReason.trim() ? `개척률 자동추천값 변경 근거가 필요합니다.` : null, st === `direct` && !ft.trim() ? `자기자본비율 직접입력 근거가 필요합니다.` : null, !isMethod1 && bt > Br && !wt.trim() ? `권리안정성 상향근거가 필요합니다.` : null, !isMethod1 && St > Vr && !Et.trim() ? `권리보호강도 상향근거가 필요합니다.` : null, En < 20 || En > 50 ? `사업화위험 평점 합계는 20~50점 범위여야 합니다.` : null ].filter(Boolean);
     let pioneeringCard = isMethod1 ? (0, W.jsxs)(Eg, {
         title: `개척률 산정`,
         badge: `평가자 확정`,
@@ -1785,17 +1361,18 @@ function wg({bank: e, companyForm: t, industry: n, evaluationDate: r, companyFin
             }), (0, W.jsx)(Dg, {
                 label: `동업종 평균 연구개발비(백만원)`, children: (0, W.jsx)(`input`, { type: `number`, min: `0`, readOnly: [ `starvalue-ecos`, `starvalue-cretop` ].includes(method1PioneeringSource), value: method1IndustryResearchDevelopment, onChange: e => setMethod1IndustryResearchDevelopment(e.target.value === `` ? `` : Math.max(0, Number(e.target.value))) })
             }) ]
-        }), preparationTotalMonths > 0 && (0, W.jsxs)(`div`, {
+         }), postCommercial&&W.jsx(Dg,{label:'기상용화 후 추가 투자기간(년) · 없으면 0',children:W.jsx('input',{type:'number',min:0,max:30,step:1,value:postYears,onChange:e=>setPostYears(Math.max(0,Math.min(30,Math.floor(Number(e.target.value)||0))))})}),
+        preparationDurationYears > 0 && (0, W.jsxs)(`div`, {
             className: `method1-investment-grid`,
-            children: [ (0, W.jsx)(`strong`, { children: `사업화 준비기간 구간별 투자금액(백만원)` }), (0, W.jsx)(`div`, {
+            children: [ (0, W.jsx)(`strong`, { children: postCommercial?"기상용화 후 추가 투자액(백만 원)":`사업화 준비기간 구간별 투자금액(백만원)` }), (0, W.jsx)(`div`, {
                 className: `section-grid two-columns method1-investment-fields`,
                 children: Array.from({ length: preparationInvestmentPeriods }, (e, t) => (0, W.jsx)(Dg, {
-                    label: t === preparationInvestmentPeriods - 1 && method1PreparationMonths > 0 ? `${rn + t}년 중 ${method1PreparationMonths}개월` : `${rn + t}년`,
+                    label: explicitStart||postCommercial?(t+1)+"차년도":t === preparationInvestmentPeriods - 1 && method1PreparationMonths > 0 ? `${rn + t}년 중 ${method1PreparationMonths}개월` : `${rn + t}년`,
                     children: (0, W.jsx)(`input`, {
-                        type: `number`, min: `0`, value: method1Investments[t] ?? ``,
+                        type: `number`, min: `0`, value: activeCosts[t] ?? ``,
                         onChange: e => {
-                            let n = [ ...method1Investments ];
-                            n[t] = e.target.value === `` ? `` : Math.max(0, Number(e.target.value)), setMethod1Investments(n);
+                            let n = Array.from({length:Math.max(activeCosts.length,preparationInvestmentPeriods)},(_,i)=>activeCosts[i]??"");
+                            n[t] = e.target.value === `` ? `` : Math.max(0, Number(e.target.value)), (postCommercial?setPostCosts:setMethod1Investments)(n);
                         }
                     })
                 }, t))
@@ -1821,7 +1398,7 @@ function wg({bank: e, companyForm: t, industry: n, evaluationDate: r, companyFin
             label: `확정 근거`, children: (0, W.jsx)(`textarea`, { value: method1PioneeringReason, onChange: e => setMethod1PioneeringReason(e.target.value) })
         }), (0, W.jsxs)(`div`, {
             className: `result-callout`,
-            children: [ (0, W.jsx)(`span`, { children: `개척률` }), (0, W.jsx)(`strong`, { children: method1PioneeringRate === null ? `산출 전` : `${method1PioneeringRate}%` }), (0, W.jsx)(`small`, { children: preparationTotalMonths === 0 ? `사업화 준비기간 0개월: 즉시 사업화 가능한 상태로 보아 개척률 100%를 적용합니다.` : method1PioneeringInputsReady ? `투자금액 ${method1CostTotal.toLocaleString()} ÷ 기준금액 ${method1BenchmarkTotal.toLocaleString()} · 기간 ${preparationDurationYears.toFixed(4)}년 · 비율 ${method1PioneeringRatio.toFixed(2)}` : `준비기간·연도별 투자금액·동업종 기준자료를 입력해 주세요. 개월은 12로 나눈 소수연수로 자동 환산합니다.` }) ]
+            children: [ (0, W.jsx)(`span`, { children: `개척률` }), (0, W.jsx)(`strong`, { children: method1PioneeringRate === null ? `산출 전` : `${method1PioneeringRate}%` }), (0, W.jsx)(`small`, { children: preparationDurationYears === 0 ? `준비기간과 추가 투자기간이 모두 0이면 개척률 100%를 추천합니다.` : method1PioneeringInputsReady ? `투자금액 ${method1CostTotal.toLocaleString()} ÷ 기준금액 ${method1BenchmarkTotal.toLocaleString()} · 기간 ${preparationDurationYears.toFixed(4)}년 · 비율 ${method1PioneeringRatio.toFixed(2)}` : `준비기간·연도별 투자금액·동업종 기준자료를 입력해 주세요. 개월은 12로 나눈 소수연수로 자동 환산합니다.` }) ]
         }), method1PioneeringSource === `starvalue-ecos` && (0, W.jsxs)(`div`, {
             className: `reference-match-note pioneering-auto-note`,
             children: [ (0, W.jsx)(`span`, { children: `기준자료 경로 · StarValue + ECOS` }), (0, W.jsx)(`strong`, {
@@ -1887,29 +1464,32 @@ function wg({bank: e, companyForm: t, industry: n, evaluationDate: r, companyFin
                     children: [ (0, W.jsx)(`span`, {
                         children: `평가방법 선택`
                     }), (0, W.jsxs)(`select`, {
-                        value: valuationMethod,
+                        value: investment?'investment':valuationMethod,
                         onChange: e => {
                             if (e.target.value === `discountedCashFlow`) {
-                                setDcfPlannedNotice(!0);
+                                setDcfPlannedNotice(!0);mvDcfPreview();
                                 return;
                             }
-                            setDcfPlannedNotice(!1), setValuationMethod(e.target.value);
+                            setDcfPlannedNotice(false);setPending(false);
+                            const inv=e.target.value==='investment';
+                            setLifeRule(inv?'investment':'general');setLifeModel(inv||e.target.value==='royaltyDeduction1'?'model1':'model2');
+                            setValuationMethod(inv?'royaltyDeduction1':e.target.value);
                         },
                         children: [ (0, W.jsx)(`option`, {
                             value: `royaltyDeduction2`,
                             children: `로열티공제법Ⅱ`
                         }), (0, W.jsx)(`option`, {
                             value: `royaltyDeduction1`,
-                            children: `로열티공제법Ⅰ`
-                        }), (0, W.jsx)(`option`, {
+                            children: `로열티공제법Ⅰ · 일반형`
+                        }), W.jsx('option',{value:'investment',children:'로열티공제법Ⅰ · 투자연계형'}), (0, W.jsx)(`option`, {
                             value: `discountedCashFlow`,
-                            children: `DCF · 업데이트 예정`
+                            children: `DCF · 일반 / 투자연계 검산`
                         }) ]
                     }) ]
                 }), dcfPlannedNotice && (0, W.jsxs)(`div`, {
                     className: `valuation-method-planned-note`,
                     role: `status`,
-                    children: [ (0, W.jsx)(`strong`, { children: `DCF 평가모형은 업데이트 예정입니다.` }), (0, W.jsx)(`span`, { children: `현재 저장·계산 중인 로열티공제법 모형과 입력값은 변경되지 않습니다.` }) ]
+                    children: [ (0, W.jsx)(`strong`, { children: `DCF는 독립 검산 초안입니다.` }), (0, W.jsx)(`span`, { children: `현재 저장·계산 중인 로열티공제법 모형과 입력값은 변경되지 않습니다.` }) ]
                 }) ]
             }), (0, W.jsxs)(`article`, {
                 className: `stage-card valuation-formula-card`,
@@ -2101,7 +1681,7 @@ function wg({bank: e, companyForm: t, industry: n, evaluationDate: r, companyFin
                             }), (0, W.jsx)(`td`, {
                                 colSpan: Er.length,
                                 children: (0, W.jsxs)(`strong`, {
-                                    children: method1CalculationReady ? [ isMethod1 ? `현재가치 합계 = ` : `현재가치 합계 × 지식재산 유효성 = `, Math.round(Kr).toLocaleString(), `백만원` ] : `개척률 필수자료 입력 후 산출`
+                                    children: method1CalculationReady ? [ isMethod1 ? `현재가치 합계 = ` : `현재가치 합계 × 지식재산 유효성 = `, Math.round(Kr).toLocaleString(), `백만원` ] : `수명·매출·산정변수 확인 후 산출`
                                 })
                             }) ]
                         })
@@ -2206,6 +1786,7 @@ function wg({bank: e, companyForm: t, industry: n, evaluationDate: r, companyFin
                 }) ]
             }) ]
         }), (0, W.jsxs)(Pp, {
+            key: valuationMethod+String(investment),
             defaultValue: `scores`,
             className: `valuation-tabs`,
             children: [ (0, W.jsxs)(Ip, {
@@ -2254,14 +1835,17 @@ function wg({bank: e, companyForm: t, industry: n, evaluationDate: r, companyFin
                                 }) ]
                             }), (0, W.jsx)(`span`, {
                                 className: `source-chip`,
-                                children: `우측 숫자 입력 → 체크 자동이동`
+                                children: `${profile} · 수동 검토 ${manualKeys.length-pending} / ${manualKeys.length}`
                             }) ]
                         }), (0, W.jsx)(`p`, {
                             className: `card-help`,
-                            children: `가장 우측 평점 칸에 1~5점을 입력하면 해당 등급에 체크가 자동 표시됩니다. 등급 칸은 확인용이며 직접 선택하지 않습니다.`
+                            children: `등급을 클릭하거나 숫자 1~5를 입력하세요. Enter로 확정하고 다음 행으로 이동합니다. 미검토 점수도 산정에 포함됩니다.`
                         }), (0, W.jsx)(`div`, {
-                            className: `quickvalue-rating-sections`,
-                            children: (isMethod1 ? method1RatingGroups : og).map(e => (0, W.jsxs)(`section`, {
+                            className:'mv-tools',
+                            children:[W.jsx('button',{type:'button','aria-pressed':pendingOnly,onClick:()=>setPending(!pendingOnly),children:pendingOnly?'모두 보기':'미검토만 보기 ('+pending+')'}),W.jsx('button',{type:'button',onClick:()=>setShort(!shortTable),children:shortTable?'정의 보기':'정의 접기'}),W.jsx('span',{children:'노랑 직접입력　초록 자동　주황 선택'})]
+                        }), (0, W.jsx)(`div`, {
+                            className: 'quickvalue-rating-sections'+(shortTable?' mv-short':''),
+                            children: activeGroups.map(e => (0, W.jsxs)(`section`, {
                                 className: `quickvalue-rating-section`,
                                 children: [ (0, W.jsx)(`h3`, {
                                     children: e.title
@@ -2274,7 +1858,7 @@ function wg({bank: e, companyForm: t, industry: n, evaluationDate: r, companyFin
                                                 children: [ (0, W.jsx)(`th`, {
                                                     children: `평가항목`
                                                 }), (0, W.jsx)(`th`, {
-                                                    children: `정의`
+                                                    children: investment?"검토 기준 · 시트 연결":"정의"
                                                 }), (0, W.jsx)(`th`, {
                                                     children: isMethod1 ? `매우우수 (+2)` : `매우우수`
                                                 }), (0, W.jsx)(`th`, {
@@ -2291,23 +1875,27 @@ function wg({bank: e, companyForm: t, industry: n, evaluationDate: r, companyFin
                                             })
                                         }), (0, W.jsx)(`tbody`, {
                                             children: e.rows.map(e => {
-                                                let t = e.key === `profitability`, isSalesGrowth = e.key === `salesGrowthTrend`, n = Je[e.key];
+                                                let t = e.key === `profitability` || e.key==='investAC31', isSalesGrowth = e.key === `salesGrowthTrend`, n = Je[e.key];
+                                                const done=t||checked[checkedKey(e.key)];
+                                                if(pendingOnly&&done)return null;
+                                                const apply=score=>{
+                                                  if(t||![1,2,3,4,5].includes(score))return;
+                                                  isSalesGrowth && setSalesGrowthTrendManuallyAdjusted(true);
+                                                  qe(old=>({...old,[e.key]:score}));
+                                                  setChecked(old=>({...old,[checkedKey(e.key)]:true}));
+                                                };
                                                 return (0, W.jsxs)(`tr`, {
                                                     className: t ? `linked-rating-row` : ``,
                                                     children: [ (0, W.jsxs)(`th`, {
-                                                        children: [ e.label, t && (0, W.jsx)(`small`, {
-                                                            children: `업종평균 연계`
+                                                        children: [ e.label, !done&&W.jsx("small",{className:"mv-wait",children:"미검토"}), t && (0, W.jsx)(`small`, {
+                                                            children: e.key==="investAC31"?"기간 자동":"업종평균 연계"
                                                         }), isSalesGrowth && (0, W.jsx)(`small`, {
                                                             children: salesGrowthTrendManuallyAdjusted ? `평가자 조정` : `CAGR 자동추천`
                                                         }) ]
                                                     }), (0, W.jsx)(`td`, {
                                                         className: `rating-definition`,
-                                                        children: ug[e.key]
-                                                    }), [ 5, 4, 3, 2, 1 ].map(e => (0, W.jsx)(`td`, {
-                                                        className: n === e ? `rating-check active` : `rating-check`,
-                                                        "aria-label": `${dg(e)}${n === e ? ` 선택됨` : ``}`,
-                                                        children: n === e ? `●` : ``
-                                                    }, e)), (0, W.jsx)(`td`, {
+                                                        children: investment?MvInvestment.definition(e.key):ug[e.key]
+                                                    }), [5,4,3,2,1].map(score=>W.jsx("td",{className:'rating-check'+(n===score?' active':''),children:W.jsx("button",{type:'button',className:'mv-grade',disabled:t,tabIndex:-1,'aria-pressed':score===n,'aria-label':e.label+' '+score+'점',onClick:()=>apply(score),children:score})},score)), (0, W.jsx)(`td`, {
                                                         className: `rating-number-input`,
                                                         children: (0, W.jsx)(`input`, {
                                                             "aria-label": `${e.label} 평점 입력`,
@@ -2317,13 +1905,8 @@ function wg({bank: e, companyForm: t, industry: n, evaluationDate: r, companyFin
                                                             value: n,
                                                             readOnly: t,
                                                             "aria-readonly": t,
-                                                            onChange: t ? void 0 : event => {
-                                                                let n = Math.min(5, Math.max(1, Number(event.target.value) || 1));
-                                                                isSalesGrowth && setSalesGrowthTrendManuallyAdjusted(!0), qe(t => ({
-                                                                    ...t,
-                                                                    [e.key]: n
-                                                                }));
-                                                            }
+                                                            onFocus:ev=>ev.target.select(),onKeyDown:t?undefined:ev=>mvScoreInput(ev,apply),
+                                                            onChange:ev=>apply(Number(ev.target.value))
                                                         })
                                                     }) ]
                                                 }, e.key);
@@ -2332,7 +1915,7 @@ function wg({bank: e, companyForm: t, industry: n, evaluationDate: r, companyFin
                                     })
                                 }) ]
                             }, e.title))
-                        }), salesGrowthRecommendation && (0, W.jsxs)(`div`, {
+                        }), !investment && salesGrowthRecommendation && (0, W.jsxs)(`div`, {
                             className: `sales-growth-auto-note`,
                             children: [ (0, W.jsxs)(`span`, {
                                 children: [ `일할 후 최초·최종 매출 CAGR `, forecastSalesCagr.toFixed(2), `% · StarValue 동업종 CAGR `, Rt.toFixed(2), `% → `, salesGrowthRecommendation.score, `점 추천` ]
@@ -3003,8 +2586,8 @@ function wg({bank: e, companyForm: t, industry: n, evaluationDate: r, companyFin
                         children: (0, W.jsx)(Tg, {
                             title: `기술수명 영향요인 산출`,
                             subtitle: lifeModel === `model1` ? `경제적 수명 모델Ⅰ · 1~5점에서 3점 차감` : `경제적 수명 모델Ⅱ · 기술수명 영향요인 평가표`,
-                            rows: sg,
-                            ratings: lifeModel === `model1` ? Object.fromEntries(method1LifeKeys.map(e => [ e, Je[e] - 3 ])) : Je,
+                            rows: lifeRows,
+                            ratings: lifeModel === `model1` ? Object.fromEntries(lifeKeys.map(e => [ e, Je[e] - 3 ])) : Je,
                             ratingValues: lifeModel === `model1` ? [ 2, 1, 0, -1, -2 ] : void 0,
                             ratingLabels: lifeModel === `model1` ? [ `매우우수 (+2)`, `우수 (+1)`, `보통 (0)`, `미흡 (-1)`, `매우미흡 (-2)` ] : void 0,
                             weighted: lifeModel === `model2`,
@@ -3168,16 +2751,19 @@ function wg({bank: e, companyForm: t, industry: n, evaluationDate: r, companyFin
                                 children: [ (0, W.jsx)(`span`, {
                                     children: `최종 적용기간`
                                 }), (0, W.jsxs)(`strong`, {
-                                    children: [ `${Vn.toFixed(2)}년 + 준비 ${method1PreparationYears}년 ${method1PreparationMonths}개월`, ` · 총 `, Tr ]
+                                    children: [ `${Vn.toFixed(2)}년 + 준비 ${preparation.label}`, ` · 총 `, Tr ]
                                 }) ]
                             }) ]
                         }), (0, W.jsx)(Dg, {
                             label: `수명모델`,
                             children: (0, W.jsxs)(`select`, {
-                                value: lifeModel,
+                                value: lifeModel, disabled:investment,
                                 onChange: e => setLifeModel(e.target.value),
                                 children: [ (0, W.jsx)(`option`, { value: `model1`, children: `수명모델Ⅰ` }), (0, W.jsx)(`option`, { value: `model2`, children: `수명모델Ⅱ` }) ]
                             })
+                        }), (0, W.jsx)(Dg, {
+                            label: '시트 기준',
+                            children:investment?W.jsx('strong',{children:'투자연계 · Q2 비례'}):W.jsxs('select',{value:lifeRule,onChange:e=>setLifeRule(e.target.value),children:[W.jsx('option',{value:'general',children:'일반형 · Q2 기준 보간'}),W.jsx('option',{value:'legacy',children:'기존 웹 · 음수 Q1 기준'})]})
                         }), (0, W.jsx)(Dg, {
                             label: `소수점 처리`,
                             children: (0, W.jsxs)(`select`, {
@@ -3185,7 +2771,7 @@ function wg({bank: e, companyForm: t, industry: n, evaluationDate: r, companyFin
                                 onChange: e => Ue(e.target.value),
                                 children: [ (0, W.jsx)(`option`, {
                                     value: `daily`,
-                                    children: `날짜·일수 기준 일할`
+                                    children: isMethod1&&sheetMode?"수명 월 환산 · 일할":"날짜·일수 기준 일할"
                                 }), (0, W.jsx)(`option`, {
                                     value: `floor`,
                                     children: `소수점 이하 내림(정수 적용)`
@@ -3205,7 +2791,9 @@ function wg({bank: e, companyForm: t, industry: n, evaluationDate: r, companyFin
                     }), (0, W.jsxs)(Eg, {
                         title: `사업화 준비기간`,
                         badge: `경제적 수명 별도 가산`,
-                        children: [ (0, W.jsxs)(`div`, {
+                        children: [ isMethod1&&sheetMode&&W.jsx(Dg,{label:'최초 매출일 · 입력 시 연·개월보다 우선',children:W.jsx('input',{type:'date',value:firstSale,onChange:e=>setFirstSale(e.target.value)})}),
+                        isMethod1&&sheetMode&&W.jsx('p',{className:'helper-text',children:invalidStart?'매출일 확인 필요 · 기준일부터 30년 이내로 입력하세요.':'매출 반영 시작일 '+mg(commercializationStart)+' · 준비 '+preparation.label+' · '+(postCommercial?'기상용화 · 추가 투자는 개척률에서 입력':'상용화 예정')}),
+                        (0, W.jsxs)(`div`, {
                             className: `preparation-period-grid`,
                             children: [ (0, W.jsx)(Dg, {
                                 label: `준비기간(정수 연도)`,
@@ -3213,8 +2801,8 @@ function wg({bank: e, companyForm: t, industry: n, evaluationDate: r, companyFin
                                     type: `number`,
                                     min: `0`,
                                     step: `1`,
-                                    value: method1PreparationYears,
-                                    onChange: e => setMethod1PreparationYears(Math.max(0, Math.floor(Number(e.target.value) || 0)))
+                                    value: method1PreparationYears, disabled:explicitStart,max:30,
+                                    onChange: e => setMethod1PreparationYears(Math.min(30,Math.max(0, Math.floor(Number(e.target.value) || 0))))
                                 })
                             }), (0, W.jsx)(Dg, {
                                 label: `추가 개월(0~11개월)`,
@@ -3223,7 +2811,7 @@ function wg({bank: e, companyForm: t, industry: n, evaluationDate: r, companyFin
                                     min: `0`,
                                     max: `11`,
                                     step: `1`,
-                                    value: method1PreparationMonths,
+                                    value: method1PreparationMonths,disabled:explicitStart,
                                     onChange: e => setMethod1PreparationMonths(Math.min(11, Math.max(0, Math.floor(Number(e.target.value) || 0))))
                                 })
                             }) ]
@@ -3239,7 +2827,7 @@ function wg({bank: e, companyForm: t, industry: n, evaluationDate: r, companyFin
                             children: [ (0, W.jsx)(`strong`, {
                                 children: `최종 적용기간 판정`
                             }), (0, W.jsxs)(`p`, {
-                                children: [ `수명모델`, lifeModel === `model1` ? `Ⅰ` : `Ⅱ`, `의 산출 경제적 수명 `, He === `daily` ? `${Nn.toFixed(2)}년을 날짜·일수 기준으로 적용` : `${Nn.toFixed(2)}년을 ${Pn.toFixed(2)}년으로 조정`, `합니다. 평가기준일로부터 준비기간 ${method1PreparationYears}년 ${method1PreparationMonths}개월 동안 매출액은 0이며, 이후 발생 매출을 일할 계산합니다. 포트폴리오 최단 법적 잔존기간 `, In === null ? `확인 필요` : `${In.toFixed(2)}년`, `을 넘지 않습니다.` ]
+                                children: [ `수명모델`, lifeModel === `model1` ? `Ⅰ` : `Ⅱ`, `의 산출 경제적 수명 `, He === `daily` ? isMethod1&&sheetMode?`${Nn.toFixed(2)}년을 ${Math.round(Nn*12)}개월로 환산`:`${Nn.toFixed(2)}년을 날짜·일수 기준으로 적용` : `${Nn.toFixed(2)}년을 ${Pn.toFixed(2)}년으로 조정`, `합니다. 평가기준일로부터 준비기간 ${preparation.label} 동안 매출액은 0이며, 이후 발생 매출을 일할 계산합니다. 포트폴리오 최단 법적 잔존기간 `, In === null ? `확인 필요` : `${In.toFixed(2)}년`, `을 넘지 않습니다.` ]
                             }) ]
                         }) ]
                     }) ]
@@ -3253,9 +2841,9 @@ function wg({bank: e, companyForm: t, industry: n, evaluationDate: r, companyFin
                         className: `valuation-table-pane`,
                         children: (0, W.jsx)(Tg, {
                             title: isMethod1 ? `조정계수1 산출` : `조정계수 산출`,
-                            subtitle: isMethod1 ? `15개 평점 · 1~5점에서 3점 차감` : `조정점수 산출표`,
-                            rows: isMethod1 ? method1AdjustmentRows : cg,
-                            ratings: isMethod1 ? Object.fromEntries(method1AdjustmentRows.map(e => [ e.key, Je[e.key] - 3 ])) : Je,
+                            subtitle: isMethod1 ? `${adjustRows.length}개 평점 · 1~5점에서 3점 차감` : `조정점수 산출표`,
+                            rows: isMethod1 ? adjustRows : cg,
+                            ratings: isMethod1 ? Object.fromEntries(adjustRows.map(e => [ e.key, Je[e.key] - 3 ])) : Je,
                             ratingValues: isMethod1 ? [ 2, 1, 0, -1, -2 ] : void 0,
                             ratingLabels: isMethod1 ? [ `매우우수 (+2)`, `우수 (+1)`, `보통 (0)`, `미흡 (-1)`, `매우미흡 (-2)` ] : void 0,
                             totalLabel: isMethod1 ? `${method1AdjustmentScore}` : `${Tn}`,
@@ -3339,7 +2927,7 @@ function wg({bank: e, companyForm: t, industry: n, evaluationDate: r, companyFin
                                 }) ]
                             }), (0, W.jsx)(`p`, {
                                 className: `helper-text`,
-                                children: isMethod1 ? `1 + (15개 환산점수 합계 ÷ 30)으로 조정계수1을 산출합니다.` : `평점 변경 시 조정계수와 합리적 로열티율을 즉시 다시 산출합니다.`
+                                children: isMethod1 ? `1 + (${adjustRows.length}개 환산점수 합계 ÷ ${investment?40:30})으로 조정계수1을 산출합니다.` : `평점 변경 시 조정계수와 합리적 로열티율을 즉시 다시 산출합니다.`
                             }) ]
                         }) ]
                     }) ]
@@ -3450,7 +3038,7 @@ function wg({bank: e, companyForm: t, industry: n, evaluationDate: r, companyFin
                                         children: (0, W.jsx)(`button`, {
                                             className: `button primary`,
                                             type: `button`,
-                                            disabled: nr !== 100,
+                                            disabled: Math.abs(nr-100)>1e-6||rt.some(x=>x.weight<0||x.weight>100||x.patentShare<0||x.patentShare>100),
                                             onClick: () => {
                                                 nt(Number(tr.toFixed(2))), y(`상세 산출표의 ${isMethod1 ? `기술의 비중` : `이용률`}을 최종값에 적용했습니다.`);
                                             },
@@ -3491,7 +3079,7 @@ function wg({bank: e, companyForm: t, industry: n, evaluationDate: r, companyFin
                         children: (0, W.jsx)(Tg, {
                             title: `IP 사업화 프리미엄 산출`,
                             subtitle: `IP사업화 위험프리미엄 평가표`,
-                            rows: lg,
+                            rows: riskRows,
                             ratings: Je,
                             totalLabel: `${En}`,
                             resultLabel: `프리미엄 ${$(Dn)}`
@@ -3819,10 +3407,7 @@ function wg({bank: e, companyForm: t, industry: n, evaluationDate: r, companyFin
                                                 children: [ e, t === 3 && (0, W.jsx)(`small`, {
                                                     children: `포트폴리오 조건 자동반영`
                                                 }) ]
-                                            }), [ 5, 4, 3, 2, 1 ].map(e => (0, W.jsx)(`td`, {
-                                                className: n === e ? `validity-check active` : `validity-check`,
-                                                children: n === e ? `●` : ``
-                                            }, e)), (0, W.jsx)(`td`, {
+                                            }), [5,4,3,2,1].map(score=>W.jsx("td",{className:'validity-check'+(n===score?' active':''),children:W.jsx("button",{type:'button',className:'mv-grade',disabled:t===3,tabIndex:-1,'aria-pressed':score===n,'aria-label':e+' '+score+'점',onClick:()=>ei(t,score),children:score})},score)), (0, W.jsx)(`td`, {
                                                 className: `validity-number-input`,
                                                 children: (0, W.jsx)(`input`, {
                                                     "aria-label": `${e} 평점 입력`,
@@ -3831,7 +3416,8 @@ function wg({bank: e, companyForm: t, industry: n, evaluationDate: r, companyFin
                                                     max: `5`,
                                                     value: n,
                                                     disabled: t === 3,
-                                                    onChange: e => ei(t, Math.min(5, Math.max(1, Number(e.target.value) || 1)))
+                                                    onFocus:ev=>ev.target.select(),onKeyDown:ev=>mvScoreInput(ev,score=>ei(t,score)),
+                                                    onChange: ev => /^[1-5]$/.test(ev.target.value)&&ei(t,Number(ev.target.value))
                                                 })
                                             }) ]
                                         }, e);

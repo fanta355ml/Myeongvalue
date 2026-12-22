@@ -1660,7 +1660,7 @@ function J_(e, t, n) {
         rows: [ [ `No.`, `제외구분`, `등록·출원번호`, `발명의 명칭`, `IPC`, `최종권리자`, `권리상태`, `기준 사업화제품`, `상이 사업화제품명`, `사업화제품 연관성`, `제외사유` ], ...i.map((e, r) => [ r + 1, n(e) ? `필수 제외` : `PM 추가 제외`, e.registrationNo === `-` ? e.applicationNo : e.registrationNo, e.title, e.ipc, e.owner, e.patentStatus, t || e.product, e.exclusionCategory === `사업화제품 상이` ? e.differentProduct : ``, e.relation, e.note ]) ]
     }, {
         name: `전체특허`,
-        rows: [ [ `No.`, `판정`, `등록번호`, `출원번호`, `발명의 명칭`, `IPC`, `최종권리자`, `권리상태`, `관련 사업화제품`, `상이 사업화제품명`, `대표 기술군`, `연관성`, `특이사항·제외사유` ], ...e.map((e, n) => [ n + 1, e.state === `target` ? e.reviewed ? `평가대상특허` : `평가대상 후보특허` : e.state === `excluded` ? `제외대상` : e.state === `conditional` ? `예외 제외 가능` : `PM 확인 필요`, e.registrationNo, e.applicationNo, e.title, e.ipc, e.owner, e.patentStatus, e.product || t, e.differentProduct, e.technology, e.relation, e.note ]) ]
+        rows: [ [ `No.`, `판정`, `등록번호`, `출원번호`, `발명의 명칭`, `IPC`, `최종권리자`, `권리상태`, `관련 사업화제품`, `상이 사업화제품명`, `대표 기술군`, `연관성`, `특이사항·제외사유`, `출원일`, `등록일`, `존속기한`, `출원인` ], ...e.map((e, n) => [ n + 1, e.state === `target` ? e.reviewed ? `평가대상특허` : `평가대상 후보특허` : e.state === `excluded` ? `제외대상` : e.state === `conditional` ? `예외 제외 가능` : `PM 확인 필요`, e.registrationNo, e.applicationNo, e.title, e.ipc, e.owner, e.patentStatus, e.product || t, e.differentProduct, e.technology, e.relation, e.note, e.applicationDate, e.registrationDate, e.expirationDate, e.applicant ]) ]
     } ];
 }
 
@@ -1772,6 +1772,7 @@ function iv(e, t, n) {
 function av(e, t) {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(e)) return ``;
     let n = new Date(`${e}T00:00:00Z`);
+    if (!Number.isFinite(+n) || n.toISOString().slice(0,10)!==e) return ``;
     return n.setUTCFullYear(n.getUTCFullYear() + t), n.toISOString().slice(0, 10);
 }
 
@@ -1892,7 +1893,7 @@ function gv(e, t, n = 20) {
 }
 
 function _v(e, t) {
-    return e.includes(`소멸`) ? `소멸` : e.includes(`거절`) ? `거절` : e.includes(`포기`) || e.includes(`취하`) ? e : e.includes(`등록`) && t !== `-` ? `등록·유효` : e || `출원·심사 중`;
+    return e.includes(`소멸`) ? `소멸` : e.includes(`거절`) ? `거절` : e.includes(`포기`) || e.includes(`취하`) ? e : !/(미등록|등록취소|무효)/.test(e) && e.includes(`등록`) && t !== `-` ? `등록·유효` : e || `출원·심사 중`;
 }
 
 function vv(e) {
@@ -1903,7 +1904,7 @@ function yv(e, t) {
     let n = pp.find(e => e.code === vv(t.bankName)) ?? pp.at(-1), r = ev(e.owner), i = t.executiveOwners ?? [], a = r.some(t => tv(t, e.portfolioOwner)), o = e => i.some(t => tv(e, t)), s = r.some(o), c = r.length > 1 && r.some(t => !tv(t, e.portfolioOwner) && !o(t)), l = s && r.every(t => tv(t, e.portfolioOwner) || o(t)), u = e.patentStatus === `등록·유효` && e.registrationNo !== `-`, d = ov(t.evaluationDate, e.expirationDate), f = ov(e.registrationDate, t.evaluationDate), p = `target`, m = `유효 등록특허·최종권리자 일치`;
     u ? !e.owner || !a && !s ? (p = `excluded`, m = `최종권리자가 ${e.portfolioOwner || `주요 출원인`}와 달라 현재 권리 미보유`) : c ? (p = `excluded`,
     m = `제3자 공동권리권 특허로 평가대상 제외`) : d !== null && d < n.minimumRemainingYears * 12 ? (p = `excluded`,
-    m = `${n.name} 기준 법적 잔존기간 ${n.minimumRemainingYears}년 미만으로 필수 제외`) : n.underSixMonthsException && f !== null && f < 6 && (p = `excluded`,
+    m = `${n.name} 기준 법적 잔존기간 ${n.minimumRemainingYears}년 미만으로 필수 제외`) : f !== null && f >= 0 && f < 6 && (p = `excluded`,
     m = `${n.name} 기준 등록 후 6개월 미경과로 필수 제외`) : (p = `excluded`, m = `${e.patentStatus} 특허로 IP담보 평가대상 제외`),
     l && (m = p === `target` ? `경영주/경영진 권리이전 조건부` : `${m} · 경영주/경영진 권리이전 조건부`);
     let h = uv(e.title, e.abstract, t.productName), g = lv(e.title, e.abstract, e.ipc), _ = h !== `미분류` && g !== `기타 연관기술`, v = t.productName?.trim() ?? ``, y = v ? Math.max(mv(v, e.title), mv(v, e.abstract)) : 1, b = `${e.title}${e.abstract}`.replace(/[^가-힣A-Za-z0-9]/g, ``).toLowerCase(), x = [ ...pv(v) ].some(e => e.length >= 3 && b.includes(e.toLowerCase())), S = !!(v && p === `target` && y === 0 && !x);
@@ -1947,7 +1948,7 @@ function xv(e) {
     return Object.fromEntries(n);
 }
 
-function Sv(e, t) {
+function Sv(e, t, classify=yv) {
     let n = e.slice(0, 10).findIndex(e => {
         let t = e.map(Z_);
         return t.includes(`상태`) && t.includes(`발명의명칭`) && t.includes(`출원번호`);
@@ -1957,7 +1958,7 @@ function Sv(e, t) {
     return {
         rows: i.map((e, n) => {
             let i = t => r[t] >= 0 ? e[String(r[t])] : null, o = nv(i(`applicationDate`)), s = rv(i(`registrationNo`), `registration`), c = Q_(i(`status`));
-            return yv({
+            return classify({
                 id: n + 1,
                 state: `review`,
                 patentStatus: _v(c, s),
@@ -1999,30 +2000,6 @@ function Sv(e, t) {
     };
 }
 
-function Cv(e) {
-    let t = [], n = [], r = ``, i = !1;
-    for (let a = 0; a < e.length; a += 1) {
-        let o = e[a];
-        o === `"` ? i && e[a + 1] === `"` ? (r += `"`, a += 1) : i = !i : o === `,` && !i ? (n.push(r),
-        r = ``) : (o === `\n` || o === `\r`) && !i ? (o === `\r` && e[a + 1] === `\n` && (a += 1),
-        n.push(r), t.push(n), n = [], r = ``) : r += o;
-    }
-    return (r || n.length) && (n.push(r), t.push(n)), t;
-}
-
-async function wv(e, t) {
-    let n = e.name.split(`.`).pop()?.toLowerCase(), r;
-    if (n === `csv`) r = [ Cv(await e.text()) ]; else if (n === `xlsx`) r = Object.values(await Xh(e)); else throw Error(`키프리스 원자료는 XLSX 또는 CSV 파일만 업로드할 수 있습니다.`);
-    let i = r.find(e => e.some(e => {
-        let t = e.map(Z_);
-        return t.includes(`판정`) && t.includes(`발명의명칭`) && t.includes(`관련사업화제품`);
-    }));
-    if (i) return Tv(i);
-    let a = r.find(e => e.some(e => e.map(Z_).includes(`발명의명칭`)));
-    if (!a) throw Error(`키프리스 특허 목록 시트를 찾지 못했습니다.`);
-    return Sv(a, t);
-}
-
 function Tv(e) {
     let t = e.findIndex(e => e.map(Z_).includes(`판정`) && e.map(Z_).includes(`발명의명칭`));
     if (t < 0) throw Error(`PM 분류 포트폴리오의 판정·발명의 명칭 열을 찾지 못했습니다.`);
@@ -2032,7 +2009,7 @@ function Tv(e) {
     }, a = e.slice(t + 1).filter(e => i(e, `발명의 명칭`)), o = a.map(e => i(e, `최종권리자`)).find(Boolean) ?? ``;
     return {
         rows: a.map((e, t) => {
-            let n = i(e, `판정`), r = /제외|excluded/i.test(n) ? `excluded` : /예외|conditional/i.test(n) ? `conditional` : /확인|후순위|review/i.test(n) ? `review` : `target`, a = i(e, `등록번호`) || `-`, s = i(e, `특이사항·제외사유`, `조건·특이사항`, `제외사유`);
+            let n = i(e, `판정`), r = /예외|conditional/i.test(n) ? `conditional` : /제외|excluded/i.test(n) ? `excluded` : /확인|후순위|review/i.test(n) ? `review` : `target`, a = i(e, `등록번호`) || `-`, s = i(e, `특이사항·제외사유`, `조건·특이사항`, `제외사유`);
             /기준 법적 잔존기간|등록 후 6개월 미경과/.test(s) && (r = `excluded`);
             let c = i(e, `상이 사업화제품명`);
             return {
@@ -2045,12 +2022,12 @@ function Tv(e) {
                 ipc: i(e, `IPC`) || `-`,
                 cpc: ``,
                 applicationNo: i(e, `출원번호`) || `-`,
-                applicationDate: `-`,
-                applicant: ``,
+                applicationDate: MvPatents.date(i(e,"출원일","출원일자"))||"-",
+                applicant:i(e,"출원인"),
                 owner: i(e, `최종권리자`),
                 citationCount: null,
                 registrationNo: a,
-                registrationDate: `-`,
+                registrationDate: MvPatents.date(i(e,"등록일","등록일자"))||"-",
                 publicationNo: `-`,
                 publicationDate: `-`,
                 agent: ``,
@@ -2065,7 +2042,7 @@ function Tv(e) {
                 confidence: 100,
                 note: s || `PM 분류 포트폴리오 업로드`,
                 remaining: `확인 필요`,
-                expirationDate: ``,
+                expirationDate: MvPatents.date(i(e,"존속기한","만료일자"))||"",
                 dueDate: `특허등록원부 확인 필요`,
                 source: `PM 분류 포트폴리오 업로드`,
                 portfolioIncluded: r === `target`,
@@ -2078,6 +2055,13 @@ function Tv(e) {
 }
 
 function Ev(e, t) {
+    const bank=pp.find(x=>x.name===t.bankName)??pp.at(-1);
+    const rule=MvPatents.mandatory(e,t,bank);
+    if(rule)return {...e,state:'excluded',reviewed:false,portfolioIncluded:false,note:rule,exclusionCategory:'필수 제외',exclusionDetail:rule};
+    if(e.importKind && !e.reviewed && e.source!== '평가자 확정' && e.state!=='conditional') {
+        const classified=MvPatents.classify(e,t);
+        return {...classified,product:t.productName?.trim()||e.importProduct||classified.product};
+    }
     return e.source === `평가자 확정` || e.source.startsWith(`PM 분류 포트폴리오`) || e.source.startsWith(`개별 직접등록`) ? {
         ...e,
         product: t.productName?.trim() || e.product
@@ -2095,7 +2079,7 @@ var Dv = {
 };
 
 function Ov(e) {
-    return e.patentStatus !== `등록·유효` || /기준 법적 잔존기간|제3자 공동권리|현재 권리 미보유|최종권리자.*달라|공공기관 근질권|선순위 근질권|선순위.*질권|실시권|라이선스|미등록|소멸|거절|포기|취하/.test(`${e.note} ${e.patentStatus}`);
+    return e.patentStatus !== `등록·유효` || /기준 법적 잔존기간|등록 후 6개월 미경과|제3자 공동권리|현재 권리 미보유|최종권리자.*달라|공공기관 근질권|선순위 근질권|선순위.*질권|실시권|라이선스|미등록|소멸|거절|포기|취하/.test(`${e.note} ${e.patentStatus}`);
 }
 
 function kv(e) {

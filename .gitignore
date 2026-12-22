@@ -1,0 +1,15 @@
+# Keep local case data and private report forms out of the web application.
+*.xlsx
+*.xlsm
+*.xls
+*.hwpx
+*.hwp
+*.docx
+*.zip
+*.csv
+*.pdf
+~$*
+.env
+.env.*
+.DS_Store
+node_modules/

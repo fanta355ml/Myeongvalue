@@ -26,7 +26,7 @@
       const rawName = readCell(sheet, `B${row}`);
       const contactInfo = readCell(sheet, `C${row}`).replace(/\r?\n/g, ' ').replace(/\s+/g, ' ').trim();
 
-      if (!rawName || !contactInfo) continue;
+      if (!rawName || !contactInfo || !/@|0\d{1,2}[ .-]?\d{3,4}[ .-]?\d{4}/.test(contactInfo)) continue;
 
       const evaluatorName = /평가위원\s*$/.test(rawName)
         ? rawName

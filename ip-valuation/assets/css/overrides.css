@@ -636,7 +636,8 @@
   font-weight: 700;
 }
 
-.valuation-method-grid > .valuation-method-selector { display: none; }
+.valuation-method-grid > .valuation-method-selector { display: grid; }
+.valuation-method-grid > .valuation-method-display { display:none; }
 .valuation-method-grid > .valuation-formula-card { grid-column: 2; }
 .valuation-formula-list { display: grid; gap: 8px; margin-top: 10px; }
 .valuation-formula-list > div { display: grid; grid-template-columns: 118px minmax(0, 1fr); gap: 10px; align-items: center; padding: 9px 11px; border: 1px solid #e0e7ef; border-radius: 8px; background: #f8fafc; }
@@ -961,3 +962,87 @@
     flex-basis: calc(50% - 1px);
   }
 }
+
+/* Portfolio preview, scoped away from report styles. */
+dialog.mv-import{margin:auto;padding:0;border:0;border-radius:16px;width:min(1100px,94vw);max-height:92vh;overflow:auto;background:#fff;color:#17304a;box-shadow:0 30px 90px #05172e55}
+.mv-import::backdrop{background:#05172eaa}
+.mv-import header,.mv-import footer{position:static;display:flex;align-items:center;justify-content:space-between;padding:18px 24px;background:#0c2742;color:white}
+.mv-import header small{color:#f2ce83;font-size:11px;letter-spacing:2px}
+.mv-import header h2{margin:5px 0 0;color:white;font-size:21px}
+.mv-import section{padding:18px 24px}
+.mv-import footer{background:#eff4f8;justify-content:flex-end;gap:12px}
+.mv-import button,.mv-paste{padding:10px 14px;background:white;color:#163855;border:1px solid #b7c8d7;border-radius:8px;font-weight:700;cursor:pointer}
+.mv-import button.mv-confirm{color:white;background:#105878}
+.mv-import button:disabled{opacity:.45;cursor:default}
+.mv-import select,.mv-import textarea{background:white;color:#113450;border:1px solid #b9cadc;border-radius:6px;padding:10px;width:auto}
+.mv-import textarea{width:100%;font-size:13px;resize:vertical}
+.mv-import p,.mv-import label{font-size:14px;line-height:1.6;margin:10px 0}
+.mv-import input{width:auto}.mv-import [hidden]{display:none!important}
+.mv-import [role=status]{color:#12517b;font-weight:bold}
+.mv-scroll{max-height:38vh;overflow:auto}
+.mv-scroll table{width:100%;min-width:820px;border-collapse:collapse;font-size:13px;table-layout:auto}
+.mv-scroll th,.mv-scroll td{padding:10px 7px;border-bottom:1px solid #dee7ed;text-align:left;white-space:normal;word-break:break-all}
+.mv-scroll th{position:sticky;top:0;background:#eaf1f5;white-space:nowrap}
+.mv-scroll td:nth-child(-n+3){white-space:nowrap}.mv-flag td:nth-child(2){color:#ac4d18;font-weight:bold}
+.upload-card:has(.mv-paste){display:flex;align-items:center;gap:12px;flex-wrap:wrap}.upload-card:has(.mv-paste) .upload-copy{flex:1;min-width:170px}
+
+/* 시트의 직접입력 / 선택 / 자동계산 색상 */
+@media screen{
+ .ip-valuation-app .valuation-workbench select,.ip-valuation-app .basic-valuation-method-selector select{background-color:#fff0da!important;color:#5f390c!important;font-size:15px!important}
+ .ip-valuation-app .valuation-workbench input:is([type=number],[inputmode=decimal]):not(:read-only){background-color:#fff8cf!important;color:#132e49}
+ .ip-valuation-app .valuation-workbench input:is(:disabled,[readonly]){background-color:#def3e6!important;color:#175c47!important;opacity:1}
+ .ip-valuation-app :is(.stage-card,.agency-login-card) :is(input,select,textarea){font-size:15px}
+ .ip-valuation-app .valuation-workbench .rating-input-card{overflow:visible}
+ .ip-valuation-app .valuation-workbench .quickvalue-rating-sections{display:block!important;columns:1!important}
+ .ip-valuation-app .rating-input-card .quickvalue-rating-section{margin-top:18px;break-inside:avoid}
+ .ip-valuation-app .valuation-workbench :is(.quickvalue-rating-wrap,.validity-rating-wrap){overflow:auto!important;max-height:none!important}
+ .ip-valuation-app .valuation-workbench :is(.quickvalue-rating-table,.validity-rating-table){width:100%!important;min-width:770px;table-layout:fixed}
+ .ip-valuation-app .valuation-workbench :is(.quickvalue-rating-table,.validity-rating-table) tr{height:auto!important}
+ .ip-valuation-app .valuation-workbench :is(.quickvalue-rating-table,.validity-rating-table) :is(th,td){padding:5px!important;font-size:15px!important;height:auto!important;line-height:1.42!important;word-break:keep-all;white-space:normal;vertical-align:middle}
+ .ip-valuation-app .valuation-workbench .quickvalue-rating-table tr>:first-child{width:18%!important;text-align:left;padding-left:12px!important}
+ .ip-valuation-app .valuation-workbench .quickvalue-rating-table tr>:nth-child(2){width:34%!important;text-align:left}
+ .ip-valuation-app .valuation-workbench .quickvalue-rating-table tr>:nth-child(n+3){width:8%!important}
+ .ip-valuation-app .valuation-workbench .mv-short .quickvalue-rating-table tr>:nth-child(2){display:none}
+ .ip-valuation-app .valuation-workbench .mv-short .quickvalue-rating-table{min-width:590px}
+ .ip-valuation-app .valuation-workbench .validity-rating-table tr>:first-child{width:38%!important}
+ .ip-valuation-app .valuation-workbench .validity-rating-table tr>:nth-child(n+2){width:10%!important}
+ .ip-valuation-app .valuation-workbench :is(.quickvalue-rating-table,.validity-rating-table) thead th{background:#e7eff6!important;color:#26425d!important;font-size:14px!important}
+ .ip-valuation-app .valuation-workbench :is(.rating-number-input,.validity-number-input) input{font-size:18px!important;font-weight:750;text-align:center;min-height:39px!important;width:100%!important;max-width:70px;padding:1px!important;appearance:textfield}
+ .mv-grade{display:block;width:100%;min-height:39px;font:600 16px/1.25 system-ui;color:#34506e;background:#fff;border-radius:7px;border:1px solid #d0dce6;cursor:pointer}
+ .mv-grade:disabled{cursor:default;background:#e3f2eb}
+ .mv-grade:hover:not(:disabled){border-color:#ac7d31;background:#fff2d8;color:#623a06}
+ .mv-grade[aria-pressed=true]{color:white;background:#125775;border-color:#125775;box-shadow:inset 0 -3px #e2be70}
+ .mv-grade:disabled[aria-pressed=true]{background:#216c56}
+ .ip-valuation-app .valuation-workbench :is(.rating-check,.validity-check).active{background:#eaf2f5!important}
+ .mv-tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:14px;color:#475e73;margin:14px 0}
+ .mv-tools button{border:1px solid #afc2d4;color:#173a57;background:white;border-radius:8px;font:600 14px sans-serif;padding:9px 14px;cursor:pointer}
+ .mv-tools button[aria-pressed=true]{background:#183c5b;color:white}
+ .ip-valuation-app .rating-input-card small.mv-wait{font-size:12px;color:#9c500d;margin-left:6px}
+ .ip-valuation-app .rating-input-card .card-help,.ip-valuation-app .valuation-workbench .rating-input-card .source-chip{font-size:14px!important}
+ .quickvalue-rating-section:not(:has(tbody tr)){display:none}
+ .mv-dcf{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:16px}
+ .mv-import .mv-dcf :is(input,select){width:100%;display:block;min-height:40px;font-size:15px;border:1px solid #bbc7d3;border-radius:6px;padding:6px;background:#fff8cf}
+ .mv-draft details{border:1px solid #cad9e4;padding:16px;border-radius:8px;margin:14px 0;background:#f4f8fc}
+ .mv-draft summary{font-weight:700;cursor:pointer}
+ .mv-blocks label{display:block;font-weight:700}
+ .mv-draft textarea{display:block;font-size:15px;line-height:1.65;min-height:115px;margin-top:7px;font-weight:400}
+ .mv-import footer{position:sticky;bottom:0}
+ .ip-valuation-app :focus-visible{outline:3px solid #3085b7;outline-offset:1px}
+}
+@media screen{
+ .ip-valuation-app .valuation-workbench .quickvalue-rating-section h3{font-size:16px!important;padding:10px 12px!important;font-weight:700!important}
+ .ip-valuation-app .stage-card .quickvalue-rating-table thead th{white-space:normal!important;overflow-wrap:normal}
+ .ip-valuation-app .sticky-summary strong,.ip-valuation-app .sticky-summary small{font-size:12px!important}
+ .ip-valuation-app .sticky-summary{overflow-x:auto}
+ .ip-valuation-app .valuation-workbench :is(.valuation-formula-list code,.valuation-sheet td,.valuation-sheet th){font-size:13px!important}
+ .ip-valuation-app .rating-input-card{scroll-margin-top:150px}
+ .ip-valuation-app .rating-number-input input{scroll-margin-block:155px 65px}
+ .ip-valuation-app :is(.portfolio-table,.patent-table,.excluded-table) :is(th,td){font-size:14px!important;line-height:1.55}
+ .mv-draft .mv-dcf{grid-template-columns:repeat(auto-fit,minmax(205px,1fr))}
+}
+/* Shared print palette for valuation charts */
+.myeong-chart-card .myeong-chart-bar.is-main{fill:#147982!important}
+.myeong-chart-card .myeong-chart-bar:not(.is-industry):not(.is-main){fill:#14395f!important}
+.myeong-chart-card .myeong-chart-line{stroke:#b27622!important}
+.myeong-chart-card .myeong-chart-dot{fill:#b27622!important}
+.myeong-profitability-legend i.is-company{background:#14395f}

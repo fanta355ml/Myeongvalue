@@ -76,3 +76,48 @@ body{color:var(--ink);background:var(--paper)}
 .network-logo strong{text-align:center;font-size:17px}
 @media(max-width:920px){.network-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:520px){.network-grid{grid-template-columns:1fr}.network-card{min-height:112px}.network-logo img{max-width:72%;max-height:46px}}
+
+/* 명밸류 파트너스 · 사용자별 서비스 */
+html{scroll-padding-top:84px}
+.mv-services{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:60px clamp(28px,8vw,132px);background:linear-gradient(115deg,#051832 20%,#082442f2 70%,#133a61d8),url(assets/contact-binary-map-bg.webp) center/cover;color:#fff}
+.mv-services a{display:grid;grid-template-rows:auto 100px 1fr auto;align-items:center;gap:10px;padding:18px clamp(16px,3vw,50px);text-decoration:none;color:inherit;border-left:1px solid #94acbd57}
+.mv-services a:first-child{padding-left:0;border:0}
+.mv-services a:last-child{padding-right:0}
+.mv-services a:hover b,.mv-services a:focus-visible b{color:#fff;text-decoration:underline}
+.mv-services small,.mv-services b{color:#efce8b;font-size:15px;font-weight:600}
+.mv-services strong{color:white;font:700 clamp(22px,2.1vw,35px)/1.2 system-ui;letter-spacing:-.04em}
+.mv-services span{font-size:17px;color:#deebfc;line-height:1.75;word-break:keep-all;align-self:start}
+.mv-services b{margin-top:18px}
+.mv-bh{height:100px;width:auto;max-width:100%;object-fit:contain;object-position:left center}
+.section.mv-consult{background:#f3f7fb;color:#132c4a}
+.mv-consult p:not(.kicker),.mv-consult li{line-height:1.85;font-size:17px;color:#425771;word-break:keep-all}
+.mv-consult ol{list-style:decimal-leading-zero;padding-left:28px}
+.mv-consult li{padding:18px 0;border-bottom:1px solid #cfdae6}
+.mv-consult li strong{display:block;color:#123458;font-size:20px}
+.mv-consult small{grid-column:1/-1;font-size:14px;color:#52657a}
+.mv-consult h2{font-size:clamp(28px,3vw,48px);color:#142e50}
+.mv-consult .button{margin-top:14px}
+@media(max-width:850px){.mv-services{grid-template-columns:1fr}.mv-services a,.mv-services a:first-child{grid-template-rows:auto auto auto auto;padding:24px 0;border-left:none;border-bottom:1px solid #ffffff42}.mv-services b{margin-top:3px}.mv-bh{height:74px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+.mv-bh-name{display:flex;align-items:center;gap:10px}.mv-bh-name .mv-bh{height:clamp(36px,4vw,56px)}
+.section.mv-consult{padding-block:clamp(38px,5vw,78px)}
+.mv-topics,.mv-apply{display:flex;align-items:center;flex-wrap:wrap;gap:12px}
+.mv-topics{margin:32px 0 0;padding-bottom:24px;border-bottom:1px solid #c9d6e2}
+.mv-topics button{font:inherit;font-weight:650;cursor:pointer;background:white;border:1px solid #b4c6d5;color:#1b3859;border-radius:24px;padding:12px 22px}
+.mv-topics button[aria-pressed=true]{background:#122f52;border-color:#122f52;color:white}
+.mv-topics button:hover{box-shadow:0 0 0 2px #bf933b}
+.mv-answer:not([hidden]){display:grid;grid-template-columns:1fr 1fr;gap:24px 8%;align-items:start;padding:30px 0}
+.mv-answer h3{font-size:clamp(25px,2.3vw,39px);line-height:1.4;letter-spacing:-.045em;word-break:keep-all;margin:14px 0}
+.mv-answer ol{margin:0}
+.mv-answer li:first-child{padding-top:9px}
+.mv-answer small,.mv-apply span{line-height:1.6;word-break:keep-all}
+.mv-apply{gap:18px 26px}
+.mv-apply a:not(.button){text-decoration:underline;text-underline-offset:5px;font-weight:700}
+.mv-apply span{font-size:14px;color:#40576a}
+.mv-apply .button{margin:0}
+.service-card[role=link]::after{content:'↗';position:absolute;right:24px;top:24px;color:#967027;font-size:22px}
+.service-card[role=link]{position:relative}
+.service-card:focus-visible,.mv-topics button:focus-visible{outline:3px solid #177e8d;outline-offset:3px}
+.platform-screen-report a{display:block;cursor:zoom-in}
+@media(max-width:850px){.mv-answer:not([hidden]){grid-template-columns:1fr;gap:12px;padding:14px 0 24px}.mv-topics button{font-size:15px;padding:10px 14px}.mv-topics{gap:8px;margin-top:20px}.mv-consult h2{word-break:keep-all}}
+@media(prefers-reduced-motion:reduce){.reveal,.hero-slide{transition:none!important;animation:none!important}}

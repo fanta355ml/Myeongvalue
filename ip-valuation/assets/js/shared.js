@@ -85,8 +85,17 @@ function _p(e) {
 function vp(e) {
     let t = pp.find(t => t.code === e.bankCode) ?? pp.find(e => e.code === `OTHER`), n = e.targetPatents.filter(e => e.exclusionReasons?.length);
     if (!e.valuationAvailable || e.targetPatents.length === 0) return `동사는 보유 유효 등록특허가 미확인되거나 제외사유에 따라 평가가능한 특허가 없어 가치산정이 불가함.\n- ${n.length ? n.map(e => `${e.registrationNo}: ${e.exclusionReasons.join(`, `)}`).join(`; `) : `보유 유효 등록특허 미확인 또는 평가가능 특허 없음`}`;
-    let r = e.companyForm === `법인기업` ? `설립` : `창업`, i = e.targetPatents.length, a = n.length ? n.map(e => `${e.registrationNo}은 ${e.exclusionReasons.join(`, `)}의 사유로 제외 검토됨`).join(`; `) : `평가대상특허 외 유효 등록특허의 추가 제외사유는 미확인됨`, o = _p(e), s = e.businessSalesBasis.periodYears ? `최근 ${e.businessSalesBasis.periodYears}개년 ` : ``, c = Number.isFinite(e.economicLifeYears) ? e.economicLifeYears.toFixed(1) : `0.0`;
-    return [ `- ${e.companyName}은 ${e.establishedYear}년 ${e.establishedMonth}월 ${r}된 ${e.industry} 영위 기업으로서, 평가대상특허 제품(솔루션)은 ${e.productName}에 관한 것임.`, `- 유효 등록특허는 ${e.validRegisteredPatentCount}건이며, 평가대상특허는 총 ${i}건임.`, `- ${t.name}의 법적 잔존기간 기준은 ${t.minimumRemainingYears}년 이상이며, 근질권·실시권·공동권리·등록공고 후 6개월 예외와 함께 검토함.`, `- ${a}.`, `- 평가대상특허 관련 사업화제품은 ${e.productName}에 관한 것으로, 홈페이지·기업자료 또는 평가자 확인자료에 따라 사업화 여부를 판단함.`, `- ${e.modelName} 모형을 적용하였으며, 기술의 경제적 수명은 ${c}년으로 산출됨.`, `- ${o}`, `- 사업화제품 매출액은 ${s}${mp[e.businessSalesBasis.method]} 방식으로 산정하였고, 전체 매출액 대비 사업화제품 매출비중은 ${hp(e.businessSalesBasis.ratio)}임.`, `- 사업화제품 매출액 중 평가대상특허 관련 매출비중은 ${hp(e.patentSalesRatio)}를 적용함.`, `- 상기 가정에 따른 평가대상특허의 가치금액은 ${e.valueLabel ?? `산출 전`}임.` ].join(`\n`);
+    const date=e.establishedDate?.match(/^(\d{4})-(\d{2})/);
+    const established=date?date[1]+'년 '+Number(date[2])+'월 '+(e.companyForm==='법인기업'?'설립':'창업'):'설립일 확인 필요';
+    return [
+        '- '+[e.companyName,established,e.industry,e.productName].filter(Boolean).join(' · '),
+        '- 유효 등록특허 '+e.validRegisteredPatentCount+'건 중 평가대상은 '+e.targetPatents.length+'건임.',
+        /담보/.test(e.purpose||'')&&'- '+t.name+'의 설정 기준상 법적 잔존기간 '+t.minimumRemainingYears+'년 이상 및 등록 후 6개월 경과 여부를 검토함. 근질권·실시권 및 공동권리는 등록원부와 대조가 필요함.',
+        e.modelName&&Number.isFinite(e.economicLifeYears)&&'- '+e.modelName+' 적용 시 기술의 경제적 수명은 '+e.economicLifeYears.toFixed(2)+'년임.',
+        '- '+_p({...e,comparisonGrowthLabel:e.comparisonGrowthLabel||'비교 성장률'}),
+        Number.isFinite(e.businessSalesBasis.ratio)&&Number.isFinite(e.patentSalesRatio)&&'- 전체 매출 중 사업화제품의 비중은 '+hp(e.businessSalesBasis.ratio)+'이며, 해당 제품 중 평가대상특허 관련 매출비중은 '+hp(e.patentSalesRatio)+'임.',
+        '- 평가대상특허의 가치금액은 '+(e.valueLabel||'산출 전')+'임.'
+    ].filter(Boolean).join('\n');
 }
 
 var yp = e => typeof e == `boolean` ? `${e}` : e === 0 ? `0` : e, bp = Nd, xp = (e, t) => n => {

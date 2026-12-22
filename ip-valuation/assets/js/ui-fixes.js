@@ -71,7 +71,7 @@
 
 (() => {
         const CARD_ID = "basicValuationMethodSelector";
-        const METHOD_STORAGE_KEY = "ip-valuation-current-method";
+
 
         const setNativeSelectValue = (select, value) => {
           const setter = Object.getOwnPropertyDescriptor(
@@ -100,15 +100,13 @@
               <label>
                 <span>평가방법 선택</span>
                 <select aria-label="평가방법 선택">
-                  <option value="royaltyDeduction2">로열티공제법Ⅱ</option>
-                  <option value="royaltyDeduction1">로열티공제법Ⅰ</option>
-                  <option value="discountedCashFlow">DCF · 업데이트 예정</option>
-                </select>
+                  </select>
               </label>
               <div class="valuation-method-planned-note" role="status" hidden>
-                <strong>DCF 평가모형은 업데이트 예정입니다.</strong>
+                <strong>DCF는 독립 검산 초안입니다.</strong>
                 <span>현재 저장·계산 중인 로열티공제법 모형과 입력값은 변경되지 않습니다.</span>
               </div>`;
+            card.querySelector("select").replaceChildren(...Array.from(engineSelect.options,opt=>opt.cloneNode(true)));
             purposeCard.insertAdjacentElement("afterend", card);
 
             const proxySelect = card.querySelector("select");
@@ -119,12 +117,6 @@
               );
               if (!currentEngineSelect) return;
               setNativeSelectValue(currentEngineSelect, requestedMethod);
-              if (requestedMethod !== "discountedCashFlow") {
-                window.localStorage.setItem(
-                  METHOD_STORAGE_KEY,
-                  requestedMethod,
-                );
-              }
               requestAnimationFrame(applyValuationMethodPlacement);
             });
           } else if (card.previousElementSibling !== purposeCard) {
@@ -132,7 +124,7 @@
           }
 
           const selectedMethod =
-            window.localStorage.getItem(METHOD_STORAGE_KEY) ||
+
             engineSelect.value ||
             "royaltyDeduction2";
           const proxySelect = card.querySelector("select");

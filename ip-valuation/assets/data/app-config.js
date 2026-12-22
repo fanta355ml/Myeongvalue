@@ -6,7 +6,7 @@ window.IP_VALUATION_CONFIG = {
       "name": "농협은행",
       "shortName": "농협",
       "minimumRemainingYears": 3,
-      "underSixMonthsException": true,
+      "minimumRegistrationMonths": 6,
       "effectiveFrom": "2026-08-27",
       "effectiveTo": null,
       "version": "2026.08"
@@ -16,7 +16,7 @@ window.IP_VALUATION_CONFIG = {
       "name": "하나은행",
       "shortName": "하나",
       "minimumRemainingYears": 5,
-      "underSixMonthsException": true,
+      "minimumRegistrationMonths": 6,
       "effectiveFrom": "2026-08-27",
       "effectiveTo": null,
       "version": "2026.08"
@@ -26,7 +26,7 @@ window.IP_VALUATION_CONFIG = {
       "name": "국민은행",
       "shortName": "국민",
       "minimumRemainingYears": 8,
-      "underSixMonthsException": false,
+      "minimumRegistrationMonths": 6,
       "effectiveFrom": "2026-08-27",
       "effectiveTo": null,
       "version": "2026.08"
@@ -36,7 +36,7 @@ window.IP_VALUATION_CONFIG = {
       "name": "신한은행",
       "shortName": "신한",
       "minimumRemainingYears": 10,
-      "underSixMonthsException": true,
+      "minimumRegistrationMonths": 6,
       "effectiveFrom": "2026-08-27",
       "effectiveTo": null,
       "version": "2026.08"
@@ -46,7 +46,7 @@ window.IP_VALUATION_CONFIG = {
       "name": "우리은행",
       "shortName": "우리",
       "minimumRemainingYears": 7,
-      "underSixMonthsException": true,
+      "minimumRegistrationMonths": 6,
       "effectiveFrom": "2026-08-27",
       "effectiveTo": null,
       "version": "2026.08"
@@ -56,7 +56,7 @@ window.IP_VALUATION_CONFIG = {
       "name": "기업은행",
       "shortName": "기업",
       "minimumRemainingYears": 7,
-      "underSixMonthsException": true,
+      "minimumRegistrationMonths": 6,
       "effectiveFrom": "2026-08-27",
       "effectiveTo": null,
       "version": "2026.08"
@@ -66,7 +66,7 @@ window.IP_VALUATION_CONFIG = {
       "name": "그 밖의 은행",
       "shortName": "기타",
       "minimumRemainingYears": 7,
-      "underSixMonthsException": true,
+      "minimumRegistrationMonths": 6,
       "effectiveFrom": "2026-08-27",
       "effectiveTo": null,
       "version": "2026.08"

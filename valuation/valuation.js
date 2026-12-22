@@ -27,8 +27,8 @@ const clean = (value) => {
 };
 
 const cell = (sheet, addr) => {
-  const target = sheet[addr];
-  if (!target) return '';
+  const target = sheet?.[addr];
+  if (!target || !QModel.ok(target.v) || target.t==='e') return '';
   return clean(target.w !== undefined ? target.w : target.v);
 };
 
@@ -56,7 +56,7 @@ function readExclusionRows(sheet) {
   for (let r = 53; r <= 57; r += 1) {
     const detail = cell(sheet, `B${r}`);
     const reason = cell(sheet, `C${r}`);
-    if (!detail && !reason) continue;
+    if(!detail||/^해당\s*사항\s*없음$/.test(detail))continue;
     rows.push({ detail: detail || '해당사항 없음', reason });
   }
   return rows;
@@ -72,7 +72,7 @@ function findPersonnelContacts(workbook) {
   if (!sheetName) return [];
 
   const sheet = workbook.Sheets[sheetName];
-  const rows = XLSX.utils.sheet_to_json(sheet, { header: 1, raw: false, defval: '' });
+  const rows = QWorkbook.rows(sheet);
   const emailRe = /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i;
   const phoneRe = /(?:\+?82[-\s]?)?(?:0\d{1,2})[-\s]?\d{3,4}[-\s]?\d{4}/;
   const headerNameRe = /^(성명|이름|평가자|담당자|인력|전문가)$/;
@@ -159,9 +159,9 @@ function findPersonnelContacts(workbook) {
 
 function readWorkbookData(workbook) {
   const sheet = workbook.Sheets['통합_가평가'];
-  if (!sheet) throw new Error('통합_가평가 시트를 찾을 수 없습니다.');
 
-  return {
+
+  return QModel.supplement(workbook,{
     company: cell(sheet, 'B2'),
     businessNo: cell(sheet, 'F2'),
     institution: cell(sheet, 'B3'),
@@ -186,7 +186,7 @@ function readWorkbookData(workbook) {
     exclusions: readExclusionRows(sheet),
     reviewOpinion: cell(sheet, 'B60'),
     disclaimer: cell(sheet, 'A63'),
-  };
+  });
 }
 
 function escapeHtml(str) {
@@ -319,27 +319,22 @@ function buildReviewLines(text) {
     .join('');
 }
 
-function parseAmountText(text, requireValueKeyword = false) {
-  const source = clean(text).replace(/[–—−～]/g, '~');
-  if (!source) return null;
-
-  const amountExpression = '(\\d+(?:\\.\\d+)?(?:\\s*[~-]\\s*\\d+(?:\\.\\d+)?)?\\s*억\\s*원)';
-  const pattern = requireValueKeyword
-    ? new RegExp(`(?:가평가\\s*가치\\s*범위|가치평가금액|가치금액|평가금액)\\s*(?:은|는|:)?\\s*(?:약\\s*)?${amountExpression}`)
-    : new RegExp(amountExpression);
-
-  const match = source.match(pattern);
-  if (!match) return null;
-
-  const label = match[1].replace(/\s+/g, ' ').trim();
-  const numbers = label.match(/\d+(?:\.\d+)?/g)?.map(Number) || [];
-  if (!numbers.length) return null;
-
-  return {
-    min: numbers[0],
-    max: numbers.length > 1 ? numbers[1] : numbers[0],
-    label,
-  };
+function parseAmountText(text, requireValueKeyword=false) {
+  let source=clean(text).replace(/[–—−～]/g,'~').replace(/(\d),(?=\d{3}\b)/g,'$1');
+  if(requireValueKeyword){
+    const marks=[...source.matchAll(/(?:가평가\s*가치\s*범위|가치평가금액|가치금액|평가금액|(?:IP|기술|지식재산)\s*(?:의\s*)?가치(?:금액)?|가치평가액|가치산정액)\s*(?:은|는|:|=|을|를|이|가)?\s*(?:약\s*)?(?=\d)/gi)];
+    if(!marks.length)return null;
+    source=source.slice(marks.at(-1).index).split(/\n/)[0];
+  }
+  const matches=[...source.matchAll(/(\d+(?:\.\d+)?)\s*(?:(억|백만|만)?\s*원?\s*[~\-]\s*(\d+(?:\.\d+)?)\s*)?(억|백만|만)?\s*원/g)];
+  if(!matches.length)return null;
+  const x=matches[0];
+  if(/[-−]\s*$/.test(source.slice(0,x.index)))return null;
+  if(matches.length>1&&!/^\s*\(/.test(source.slice(x.index+x[0].length)))return null;
+  const scale=u=>u==='억'?1:u==='백만'?.01:u==='만'?.0001:1e-8;
+  const min=+x[1]*scale(x[2]||x[4]),max=x[3]?+x[3]*scale(x[4]):min;
+  if(min>max)return null;
+  return {min,max,label:x[0]};
 }
 
 function updateValuationConsistency() {
@@ -364,6 +359,12 @@ function updateValuationConsistency() {
     return { status: 'unreadable-review', topAmount };
   }
 
+  const raw=currentData.sourceValue;
+  if(Number.isFinite(raw)&&(raw/100<topAmount.min-0.0050001||raw/100>topAmount.max+0.0050001)){
+    valuationWarning.hidden=false;
+    valuationWarning.textContent='원시트 산정액 '+raw.toLocaleString('ko-KR')+'백만 원이 입력 범위와 다릅니다. 수정 근거를 확인하세요.';
+    return {status:'source-mismatch'};
+  }
   const sameMin = Math.abs(topAmount.min - reviewAmount.min) < 0.000001;
   const sameMax = Math.abs(topAmount.max - reviewAmount.max) < 0.000001;
 
@@ -394,7 +395,7 @@ function renderReport() {
         <img src="../assets/logo.png" alt="명밸류 파트너스">
         <div><strong>명밸류 파트너스</strong><span>MYEONG VALUE PARTNERS · IP &amp; TECHNOLOGY VALUATION</span></div>
       </div>
-      <div class="report-title">IP 간이감정 결과보고서</div>
+      <div class="report-title">IP 간이감정 결과보고서 · ${escapeHtml(currentData.model)} ${escapeHtml(currentData.profile)}</div>
 
       <dl class="top-summary">
         <div><dt>기업명</dt><dd>${escapeHtml(displayOrDash(currentData.company))}</dd></div>
@@ -419,18 +420,7 @@ function renderReport() {
       <section class="report-section">
         <h2>1. 평가요약</h2>
         <dl class="summary-grid">
-          <div><dt>대표 IPC</dt><dd>${escapeHtml(displayOrDash(currentData.representativeIpc))}</dd></div>
-          <div><dt>표준산업분류(11차)</dt><dd>${escapeHtml(displayOrDash(currentData.ksic))}</dd></div>
-          <div><dt>최근연도 매출액</dt><dd>${escapeHtml(displayOrDash(currentData.recentSales))}</dd></div>
-          <div><dt>사업화제품</dt><dd>${escapeHtml(displayOrDash(currentData.product))}</dd></div>
-          <div><dt>성장률 기준</dt><dd>${escapeHtml(displayOrDash(currentData.growthBasis))}</dd></div>
-          <div><dt>사업매출비중</dt><dd>${escapeHtml(displayOrDash(currentData.businessSalesShare))}</dd></div>
-          <div><dt>동사 성장률</dt><dd>${escapeHtml(displayOrDash(currentData.companyGrowth))}</dd></div>
-          <div><dt>평가대상특허비중</dt><dd>${escapeHtml(displayOrDash(currentData.patentShare))}</dd></div>
-          <div><dt>동업종 성장률</dt><dd>${escapeHtml(displayOrDash(currentData.industryGrowth))}</dd></div>
-          <div><dt>경제적 수명</dt><dd>${escapeHtml(displayOrDash(currentData.economicLife))}</dd></div>
-          <div><dt>최종 로열티율</dt><dd>${escapeHtml(displayOrDash(currentData.royaltyRate))}</dd></div>
-          <div><dt>기업규모</dt><dd>${escapeHtml(displayOrDash(currentData.companyScale))}</dd></div>
+          ${qSummary(currentData)}
         </dl>
       </section>
 
@@ -467,25 +457,38 @@ function updateEditablePreview(input) {
   updateValuationConsistency();
 }
 
+let qLoad=0;
 fileInput.addEventListener('change', async (event) => {
   const file = event.target.files?.[0];
   if (!file) return;
+  const id=++qLoad;printBtn.disabled=true;
+  currentData=null;qEditor(null);reportArea.replaceChildren();valuationWarning.hidden=true;
+  reviewInput.value=notesInput.value=valuationAmountInput.value='';
+  contactSelect?.replaceChildren();selectedContact='';
   try {
     fileStatus.textContent = 'Excel을 읽는 중입니다...';
     fileStatus.className = 'status';
-    const buffer = await file.arrayBuffer();
-    const workbook = XLSX.read(buffer, { type: 'array', cellDates: false, cellNF: true });
-    currentData = readWorkbookData(workbook);
+    const workbook=await QWorkbook.load(file);
+    if(id!==qLoad)return;
+    currentData=readWorkbookData(workbook);
+    document.dispatchEvent(new CustomEvent('qval:workbook',{detail:workbook}));
+    qEditor(currentData);
+    selectedContact='';
     notesInput.value = currentData.specialNotes || '';
-    reviewInput.value = window.buildQuickValuationReview?.(workbook, currentData.reviewOpinion) ?? currentData.reviewOpinion;
+    const opinion=currentData.reviewOpinion||QModel.opinion(currentData,currentData.valuationAmount);
+    reviewInput.value = window.buildQuickValuationReview?.(workbook, opinion) ?? opinion;
     valuationAmountInput.value = currentData.valuationAmount || '';
+
     guideEl.textContent = `※ ${currentData.specialGuide}`;
     populateContactSelect(currentData);
     renderReport();
     printBtn.disabled = false;
-    fileStatus.textContent = `완료: ${file.name} · 통합_가평가 시트에서 ${currentData.patents.length}건의 평가대상특허를 불러왔습니다.`;
+    fileStatus.textContent = `완료: ${file.name} · ${currentData.model}에서 ${currentData.patents.length}건의 평가대상특허를 불러왔습니다.`;
     fileStatus.className = 'status ok';
   } catch (error) {
+    if(id!==qLoad)return;
+    qEditor(null);reviewInput.value=notesInput.value=valuationAmountInput.value='';
+    window.quickValuationDetailedRatings=null;
     currentData = null;
     selectedContact = '';
     printBtn.disabled = true;
@@ -497,7 +500,7 @@ fileInput.addEventListener('change', async (event) => {
     valuationWarning.hidden = true;
     valuationWarning.textContent = '';
     reportArea.classList.add('is-empty');
-    reportArea.innerHTML = '<div class="empty-report"><strong>파일을 읽지 못했습니다.</strong><p>통합_가평가 시트가 있는 가평가 Excel인지 확인해 주세요.</p></div>';
+    reportArea.innerHTML = '<div class="empty-report"><strong>파일을 읽지 못했습니다.</strong><p>지원 양식인지 확인하고 Excel에서 다시 계산한 후 저장해 주세요.</p></div>';
     fileStatus.textContent = `오류: ${error.message}`;
     fileStatus.className = 'status error';
   }
@@ -522,10 +525,12 @@ printBtn.addEventListener('click', () => {
     const proceed = window.confirm('가치평가금액과 검토의견의 최종 가액 정합성을 확인해 주세요. 그래도 인쇄/PDF 저장을 진행하시겠습니까?');
     if (!proceed) return;
   }
-  window.print();
+  if((!currentData.company||!currentData.patents.length||!currentData.product||!valuationAmountInput.value||currentData.flags.length||window.quickValuationDetailedRatings?.some(p=>!p.score))&&!confirm('누락 또는 원시트 보완 항목이 있습니다. 평가요약과 평점을 검토하셨습니까?'))return;
+  window.mvRenderCharts?.();window.mvRenderRatings?.();window.print();
 });
 
 resetBtn.addEventListener('click', () => {
+  qLoad++;qEditor(null);
   fileInput.value = '';
   notesInput.value = '';
   reviewInput.value = '';

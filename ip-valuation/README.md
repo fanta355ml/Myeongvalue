@@ -4,7 +4,7 @@
 
 - `assets/css/app.css`: 앱 기본 스타일과 인쇄 스타일
 - `assets/css/overrides.css`: 명밸류 화면·인쇄 보정 스타일
-- `assets/data/app-config.js`: 은행별 잔존기간·등록 6개월 예외와 매출근거 표시문안
+- `assets/data/app-config.js`: 은행별 잔존기간·등록 후 최소 경과월와 매출근거 표시문안
 - `assets/data/institution-reference-data.js`: 기관별 TCT·로열티율·할인율 참조표
 - `assets/js/vendor.js`: React·화면 컴포넌트 기반 라이브러리
 - `assets/js/shared.js`: 공통 UI 도구·은행 기준·기본 데이터
@@ -36,3 +36,14 @@ JavaScript 파일은 `index.html`의 순서대로 불러오며 서로의 전역 
 - 유효한 자산·자본 자료가 하나도 없으면 자기자본비율 적용방식을 기관 업종 기준으로 전환합니다.
 - 주요 판매처가 인식된 경우에만 매출추정 자동의견 앞단에 거래기반 보조근거를 추가합니다. 판매처가 없거나 PDF를 업로드하지 않으면 기존 기본 문안이 유지됩니다.
 - 경쟁기업 가격경쟁력 표는 최대 3개 기업의 크레탑 기업종합보고서 PDF 업로드와 직접입력을 함께 지원합니다. 사업화주체 비율은 위의 확정 비율표와 자동 연계하며, 최종 기준년도 변경 시 최근 3개년 표제가 자동 갱신됩니다.
+
+## 시트 연동 추가 모듈
+
+- `../shared/zip.js`와 `../shared/rating-guide.js`에서 파일 처리와 평점 안내를 공유합니다.
+- `assets/js/patent-import.js`에서 헤더·번호·날짜, 중복과 선별 사유를 처리합니다.
+- `assets/js/sheet-profiles.js`에서 투자연계 평점 연결과 추정기간을 처리합니다.
+- `assets/js/draft-tools.js`에서 보고서 본문과 DCF 검산을 처리합니다.
+- `assets/js/standard-tables.js`에서 인식 가능한 빈 표를 채우고 `assets/js/template-store.js`에서 사용자가 등록한 빈 양식을 관리합니다.
+- `../valuation/workbook.js`, `model-reader.js`, `edit-review.js`는 IP QVal의 엑셀 읽기, 모형별 원시트 보완, 사용자 수정을 담당합니다.
+
+기본 시험 절차와 운영 전 확인사항은 [루트 안내서](../README.md)를 참조합니다.

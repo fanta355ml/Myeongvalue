@@ -6,13 +6,13 @@ const path = require('node:path');
 const repositoryRoot = path.resolve(__dirname, '..', '..');
 const read = (relativePath) => fs.readFileSync(path.join(repositoryRoot, relativePath), 'utf8');
 
-test('main homepage presents the valuation platform before Quick Valuation', () => {
+test('main homepage presents the valuation platform before IP QVal', () => {
   const homepage = read('index.html');
 
-  assert.match(homepage, /href="ip-platform\/"[^>]*>Valuation Platform/);
+  assert.match(homepage, /href="ip-platform\/"[^>]*>BLACKHOLE/);
   assert.match(homepage, /data-service-link="ip-platform\/"[^>]*><span>01<\/span><h3>가치평가 플랫폼<\/h3>/);
   const heroActions = homepage.match(/<div class="hero-actions">([\s\S]*?)<\/div>/)?.[1] || '';
-  assert.ok(heroActions.indexOf('가치평가 플랫폼 소개') < heroActions.indexOf('Quick Valuation'));
+  assert.ok(heroActions.indexOf('가치평가 플랫폼 소개') < heroActions.indexOf('IP QVal'));
   assert.match(homepage, /<span>02<\/span><h3>기술가치평가 컨설팅<\/h3>/);
   assert.doesNotMatch(homepage, /<span>09<\/span>/);
   assert.match(homepage, /로열티공제법 모델Ⅰ·Ⅱ/);
@@ -39,19 +39,19 @@ test('main homepage places a concise platform overview immediately after the her
 test('valuation platform introduction presents both models and links to the platform', () => {
   const introduction = read('ip-platform/index.html');
 
-  assert.match(introduction, /<title>가치평가 플랫폼 \| 명밸류 파트너스<\/title>/);
+  assert.match(introduction, /<title>BLACKHOLE 가치평가 플랫폼 \| 명밸류 파트너스<\/title>/);
   assert.match(introduction, /<meta name="robots" content="index, follow">/);
   assert.match(introduction, /<link rel="canonical" href="https:\/\/www\.myeongvalue\.co\.kr\/ip-platform\/">/);
   assert.match(introduction, /로열티공제법Ⅰ/);
   assert.match(introduction, /로열티공제법Ⅱ/);
-  assert.match(introduction, /가치평가를<br><em>One-stop으로 편리하게/);
+  assert.match(introduction, /특허 선별부터<br><em>가치산정과 보고서까지/);
   assert.match(introduction, /웹 기반 가치평가로/);
   assert.match(introduction, /평가목적에 따라<br>로열티 모형 선택/);
   assert.match(introduction, /데이터 검증·검수/);
-  assert.match(introduction, /AI 추천 검토의견/);
+  assert.match(introduction, /검토의견 초안/);
   assert.match(introduction, /평가자료와 산출결과의/);
   assert.match(introduction, /href="\.\.\/ip-valuation\/"/);
-  assert.match(introduction, /DCF 기반 기술가치평가 모형은 후속 업데이트/);
+  assert.match(introduction, /DCF 검산 초안/);
 });
 
 test('introduction page screenshot assets exist', () => {
